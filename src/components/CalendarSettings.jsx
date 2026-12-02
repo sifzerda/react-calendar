@@ -1,19 +1,29 @@
 // src/components/CalendarSettings.jsx
 import { useState } from "react";
 import { Settings, Palette, RotateCcw } from "lucide-react";
-import AppearanceSettings from "./AppearanceSettings";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useSelectionStore from "../store/useSelectionStore";
 const menuItemClass = "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-app-hover disabled:opacity-40";
 export default function CalendarSettings() {
   const [open, setOpen] = useState(false);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [AppearanceDialog, setAppearanceDialog] = useState(null);
+  const [appearanceLoading, setAppearanceLoading] = useState(false);
+  const [appearanceError, setAppearanceError] = useState(false);
   const resetPreferences = useAvailabilityStore((s) => s.resetPreferences);
   const saving = useAvailabilityStore((s) => s.saving);
 
-  function openAppearance() {
+  async function openAppearance() {
     setOpen(false);
-    setAppearanceOpen(true);
+    setAppearanceLoading(true);
+    setAppearanceError(false);
+    try {
+      const { default: Dialog } = await import("./AppearanceSettings");
+      setAppearanceDialog(() => Dialog);
+    } catch {
+      setAppearanceError(true);
+    } finally {
+      setAppearanceLoading(false);
+    }
   }
 
   function handleReset() {
@@ -28,6 +38,8 @@ export default function CalendarSettings() {
         title="Settings"
         aria-label="Settings"
         aria-expanded={open}
+        disabled={appearanceLoading}
+        aria-busy={appearanceLoading}
         onClick={() => setOpen((value) => !value)}
         className="rounded-lg border border-app-border p-2 text-app-secondary hover:bg-app-hover"
       >
@@ -52,9 +64,11 @@ export default function CalendarSettings() {
         </>
       )}
 
-      {appearanceOpen && (
-        <AppearanceSettings onClose={() => setAppearanceOpen(false)} />
+      {appearanceLoading && <span role="status" className="sr-only">Loading appearance settings...</span>}
+      {appearanceError && (
+        <p role="alert" className="mt-2 text-xs text-danger">Unable to load appearance settings. Try again or refresh the page.</p>
       )}
+      {AppearanceDialog && <AppearanceDialog onClose={() => setAppearanceDialog(null)} />}
     </div>
   );
 }
