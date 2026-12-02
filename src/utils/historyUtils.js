@@ -1,5 +1,5 @@
 // src/utils/historyUtils.js
-import { entriesEqual } from "./conflictUtils";
+import { entriesEqual } from "./availabilityUtils";
 
 export const MAX_HISTORY = 50;
 
