@@ -6,18 +6,25 @@ import useAvailabilityStore from "../store/useAvailabilityStore";
 import useSelectionStore from "../store/useSelectionStore";
 import { STATUS } from "../constants/availability";
 import { getDateRange } from "../utils/selectionUtils";
+import { getCalendarDays } from "../utils/calendarUtils";
+
+const TAP_THRESHOLD = 10;
 
 function canApplyAvailability() {
-  const { isEditing } = useCalendarStore.getState();
+  const { isEditing, currentMonth } = useCalendarStore.getState();
   const { userId, name } = useUserStore.getState();
 
-  const { selectedStatus, startTime, endTime, saving, loading, loadedRange } =
-    useAvailabilityStore.getState();
-
+  const { selectedStatus, startTime, endTime, saving, loading, loadedRange } = useAvailabilityStore.getState();
   const { previewLoading } = useSelectionStore.getState();
 
   if (!navigator.onLine || !isEditing || saving || loading || !loadedRange) return false;
   if (!userId || !name.trim() || previewLoading) return false;
+
+  const days = getCalendarDays(currentMonth);
+
+  if (loadedRange.startDate !== days[0].id || loadedRange.endDate !== days[days.length - 1].id) {
+    return false;
+  }
 
   if (selectedStatus === STATUS.PARTIAL) {
     return Boolean(startTime && endTime && startTime < endTime);
@@ -29,9 +36,7 @@ function canApplyAvailability() {
 function getDateFromElement(element, container) {
   const cell = element?.closest?.("[data-calendar-date]");
 
-  if (!cell || !container.contains(cell)) return null;
-
-  return cell.dataset.calendarDate;
+  return cell && container.contains(cell) ? cell.dataset.calendarDate : null;
 }
 
 function selectDate(date, shiftKey = false) {
@@ -42,10 +47,7 @@ function selectDate(date, shiftKey = false) {
   selection.cancelPreview();
 
   if (shiftKey && selection.anchorDate) {
-    const dates = getDateRange(selection.anchorDate, date);
-
-    void selection.preparePreview(dates);
-
+    void selection.preparePreview(getDateRange(selection.anchorDate, date));
     return;
   }
 
@@ -60,13 +62,25 @@ export default function useCalendarSelection() {
 
   const currentMonth = useCalendarStore((s) => s.currentMonth);
   const isEditing = useCalendarStore((s) => s.isEditing);
+  const touchMode = useSelectionStore((s) => s.touchMode);
+
+  /* -------------------- CLEANUP -------------------- */
 
   useEffect(() => {
     return () => {
+      const current = gesture.current;
+
       gesture.current = null;
+
+      if (current?.container.hasPointerCapture(current.pointerId)) {
+        current.container.releasePointerCapture(current.pointerId);
+      }
+
       useSelectionStore.getState().clearHighlight();
     };
-  }, [currentMonth, isEditing]);
+  }, [currentMonth, isEditing, touchMode]);
+
+  /* -------------------- POINTER DOWN -------------------- */
 
   const onPointerDown = useCallback((event) => {
     if (!event.isPrimary || event.button !== 0 || !canApplyAvailability()) return;
@@ -77,29 +91,48 @@ export default function useCalendarSelection() {
     if (!date) return;
 
     const selection = useSelectionStore.getState();
+    const tapOnly = event.pointerType === "touch" && selection.touchMode === "tap";
 
-    selection.cancelPreview();
+    if (!tapOnly) selection.cancelPreview();
 
     gesture.current = {
+      container,
       pointerId: event.pointerId,
       startDate: date,
+      startX: event.clientX,
+      startY: event.clientY,
       shiftKey: event.shiftKey,
+      tapOnly,
+      moved: false,
       dates: new Set([date]),
     };
 
+    if (tapOnly) return;
+
     container.setPointerCapture(event.pointerId);
 
-    if (event.shiftKey && selection.anchorDate) {
-      selection.setHighlightedDates(getDateRange(selection.anchorDate, date));
-    } else {
-      selection.setHighlightedDates([date]);
-    }
+    const dates = event.shiftKey && selection.anchorDate
+      ? getDateRange(selection.anchorDate, date)
+      : [date];
+
+    selection.setHighlightedDates(dates);
   }, []);
+
+  /* -------------------- POINTER MOVE -------------------- */
 
   const onPointerMove = useCallback((event) => {
     const current = gesture.current;
 
     if (!current || current.pointerId !== event.pointerId) return;
+
+    if (current.tapOnly) {
+      const distance = Math.hypot(event.clientX - current.startX, event.clientY - current.startY);
+
+      if (distance > TAP_THRESHOLD) current.moved = true;
+
+      return;
+    }
+
     if (current.shiftKey) return;
 
     const element = document.elementFromPoint(event.clientX, event.clientY);
@@ -111,6 +144,8 @@ export default function useCalendarSelection() {
 
     useSelectionStore.getState().setHighlightedDates(current.dates);
   }, []);
+
+  /* -------------------- POINTER UP -------------------- */
 
   const onPointerUp = useCallback((event) => {
     const current = gesture.current;
@@ -132,6 +167,16 @@ export default function useCalendarSelection() {
     const element = document.elementFromPoint(event.clientX, event.clientY);
     const finalDate = getDateFromElement(element, event.currentTarget);
 
+    if (current.tapOnly) {
+      const distance = Math.hypot(event.clientX - current.startX, event.clientY - current.startY);
+
+      if (!current.moved && distance <= TAP_THRESHOLD && finalDate === current.startDate) {
+        selectDate(current.startDate);
+      }
+
+      return;
+    }
+
     if (current.shiftKey) {
       selectDate(current.startDate, true);
       return;
@@ -149,6 +194,8 @@ export default function useCalendarSelection() {
       void selection.preparePreview(dates);
     }
   }, []);
+
+  /* -------------------- CANCEL -------------------- */
 
   const cancelGesture = useCallback((event) => {
     if (gesture.current?.pointerId !== event.pointerId) return;
@@ -169,6 +216,8 @@ export default function useCalendarSelection() {
 
     useSelectionStore.getState().clearHighlight();
   }, []);
+
+  /* -------------------- KEYBOARD CLICK -------------------- */
 
   const onClick = useCallback((event) => {
     if (event.detail !== 0) return;

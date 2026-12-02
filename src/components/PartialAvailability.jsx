@@ -17,10 +17,10 @@ export default function PartialAvailability() {
 
   const invalid = !startTime || !endTime || startTime >= endTime;
 
-  const inputClass = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm";
+  const inputClass = "rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm";
 
   return (
-    <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+    <div className="rounded-lg border border-app-border bg-accent-soft p-3">
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm">
           Available from
@@ -54,7 +54,7 @@ export default function PartialAvailability() {
       </div>
 
       {invalid && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-danger">
           End time must be later than start time.
         </p>
       )}

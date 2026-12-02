@@ -35,13 +35,13 @@ export default function LocalMigration({ imported, setImported }) {
   }
 
   return (
-    <div className="mx-4 mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
-      <div className="flex items-center gap-2 text-sm font-semibold text-blue-900">
+    <div className="mx-4 mt-4 rounded-lg border border-app-border bg-accent-soft p-4">
+      <div className="flex items-center gap-2 text-sm font-semibold text-accent-text">
         <Database size={18} />
         Previous local availability
       </div>
 
-      <p className="mt-2 text-sm text-blue-800">
+      <p className="mt-2 text-sm text-accent-text">
         {imported
           ? "Your local entries have been added to your pending changes."
           : `${count} local availability entries are available to import. Existing online entries for the same dates may be replaced.`}
@@ -53,7 +53,7 @@ export default function LocalMigration({ imported, setImported }) {
             type="button"
             disabled={!name.trim() || saving || !online}
             onClick={handleImport}
-            className="flex items-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-40"
+            className="flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm text-white disabled:opacity-40"
           >
             <Download size={16} />
             Import entries
@@ -63,7 +63,7 @@ export default function LocalMigration({ imported, setImported }) {
             type="button"
             disabled={saving}
             onClick={handleDiscard}
-            className="flex items-center gap-2 rounded-md border border-blue-200 bg-white px-3 py-2 text-sm text-blue-900"
+            className="flex items-center gap-2 rounded-md border border-app-border bg-app-surface px-3 py-2 text-sm text-accent-text"
           >
             <X size={16} />
             Discard local entries

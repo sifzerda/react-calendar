@@ -102,16 +102,16 @@ export default function Calendar() {
 
       {/* CALENDAR TOOLBAR */}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-3 text-sm">
 
-          <span className={`flex items-center gap-2 rounded-md px-2 py-1 ${isEditing ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
+          <span className={`flex items-center gap-2 rounded-md px-2 py-1 ${isEditing ? "bg-accent-soft text-accent-text" : "bg-app-hover text-app-secondary"}`}>
             <ModeIcon size={15} />
             {isEditing ? "Edit mode" : "View mode"}
           </span>
 
           {displayName.trim() && (
-            <span className="flex items-center gap-2 text-gray-600">
+            <span className="flex items-center gap-2 text-app-secondary">
               <UserRound size={16} />
               {displayName.trim()}
             </span>
@@ -134,7 +134,7 @@ export default function Calendar() {
       {/* ERROR MESSAGE */}
 
       {error && (
-        <div role="alert" className="flex items-start gap-2 border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div role="alert" className="flex items-start gap-2 border-b border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger">
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
 
           <div className="flex-1">

@@ -3,7 +3,7 @@ import { Undo2, Redo2 } from "lucide-react";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useSelectionStore from "../store/useSelectionStore";
 
-const buttonClass = "flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40";
+const buttonClass = "flex items-center gap-1.5 rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm hover:bg-app-hover disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function UndoRedoControls() {
   const canUndo = useAvailabilityStore((s) => s.undoStack.length > 0);

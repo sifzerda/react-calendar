@@ -6,7 +6,7 @@ const visibleStatuses = AVAILABILITY_STATUSES.filter((status) => status !== STAT
 
 export default function AvailabilityLegend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-gray-200 p-4">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-app-border p-4">
       {visibleStatuses.map((status) => {
         const config = AVAILABILITY[status];
 
@@ -14,7 +14,7 @@ export default function AvailabilityLegend() {
           <div key={status} className="flex items-center gap-2">
             <span className={`h-3.5 w-3.5 rounded-sm ${config.background}`} />
 
-            <span className="text-xs text-gray-600 sm:text-sm">
+            <span className="text-xs text-app-secondary sm:text-sm">
               {config.label}
             </span>
           </div>
@@ -22,15 +22,15 @@ export default function AvailabilityLegend() {
       })}
 
       <div className="flex items-center gap-2">
-        <span className="h-3.5 w-3.5 rounded-sm border border-gray-300 bg-white" />
-        <span className="text-xs text-gray-600 sm:text-sm">
+        <span className="h-3.5 w-3.5 rounded-sm border border-app-border-strong bg-app-surface" />
+        <span className="text-xs text-app-secondary sm:text-sm">
           Not specified
         </span>
       </div>
 
       <div className="flex items-center gap-2">
-        <CheckCircle2 size={15} className="text-green-600" />
-        <span className="text-xs text-gray-600 sm:text-sm">
+        <CheckCircle2 size={15} className="text-success" />
+        <span className="text-xs text-app-secondary sm:text-sm">
           Everyone available
         </span>
       </div>

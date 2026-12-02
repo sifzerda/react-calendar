@@ -10,7 +10,7 @@ import useOnlineStatus from "../hooks/useOnlineStatus";
 import { STATUS } from "../constants/availability";
 import { getDateRange, MAX_SELECTION_DAYS } from "../utils/selectionUtils";
 
-const inputClass = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm";
+const inputClass = "rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm";
 
 export default function DateRangeSelector() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
@@ -62,7 +62,7 @@ export default function DateRangeSelector() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+      <div className="flex items-center gap-2 text-sm font-medium text-app-secondary">
         <CalendarRange size={17} />
         Custom date range
       </div>
@@ -112,7 +112,7 @@ export default function DateRangeSelector() {
       </div>
 
       {count > MAX_SELECTION_DAYS && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           Select a maximum of {MAX_SELECTION_DAYS} days at a time.
         </p>
       )}

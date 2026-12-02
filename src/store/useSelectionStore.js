@@ -19,11 +19,19 @@ const useSelectionStore = create((set, get) => ({
   preview: null,
   previewLoading: false,
   previewError: null,
+  touchMode: "tap",
+
+  setTouchMode: (touchMode) => {
+    if (!["tap", "drag"].includes(touchMode)) return;
+
+    set({
+      touchMode,
+      highlightedDates: new Set(),
+    });
+  },
 
   setHighlightedDates: (dates) => set({ highlightedDates: new Set(dates) }),
-
   clearHighlight: () => set({ highlightedDates: new Set() }),
-
   setAnchorDate: (anchorDate) => set({ anchorDate }),
 
   setOverwrite: (overwrite) => {
@@ -58,6 +66,7 @@ const useSelectionStore = create((set, get) => ({
       preview: null,
       previewLoading: false,
       previewError: null,
+      touchMode: "tap",
     });
   },
 

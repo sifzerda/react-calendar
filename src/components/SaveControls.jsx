@@ -55,7 +55,7 @@ export default function SaveControls({ onSaved, onCancelled }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {count > 0 && (
-        <span className="text-xs font-medium text-orange-600">
+        <span className="text-xs font-medium text-warning">
           {count} unsaved {count === 1 ? "date" : "dates"}
         </span>
       )}
@@ -64,7 +64,7 @@ export default function SaveControls({ onSaved, onCancelled }) {
         type="button"
         disabled={saving}
         onClick={handleCancel}
-        className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
+        className="flex items-center gap-2 rounded-lg border border-app-border-strong px-3 py-2 text-sm hover:bg-app-hover disabled:opacity-50"
       >
         <X size={16} />
         Cancel

@@ -1,0 +1,102 @@
+/* src/styles/themes.css */
+:root {
+  --app-background: #f1f5f9;
+  --app-surface: #ffffff;
+  --app-surface-alt: #f8fafc;
+  --app-hover: #f1f5f9;
+
+  --app-border: #e2e8f0;
+  --app-border-strong: #cbd5e1;
+
+  --app-text: #0f172a;
+  --app-secondary: #475569;
+  --app-muted: #64748b;
+
+  --app-accent: #2563eb;
+  --app-accent-text: color-mix(in srgb, var(--app-accent) 85%, black);
+  --app-accent-hover: color-mix(in srgb, var(--app-accent) 85%, black);
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 10%, var(--app-surface));
+  --app-selection: color-mix(in srgb, var(--app-accent) 18%, var(--app-surface));
+
+  --app-success: #15803d;
+  --app-success-soft: #dcfce7;
+  --app-success-border: #86efac;
+
+  --app-warning: #9a3412;
+  --app-warning-soft: #fff7ed;
+  --app-warning-border: #fed7aa;
+
+  --app-danger: #b91c1c;
+  --app-danger-soft: #fef2f2;
+  --app-danger-border: #fecaca;
+
+  --app-shadow: 0 2px 8px rgb(15 23 42 / 0.06);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --app-background: #0f172a;
+  --app-surface: #1e293b;
+  --app-surface-alt: #172033;
+  --app-hover: #293548;
+
+  --app-border: #334155;
+  --app-border-strong: #475569;
+
+  --app-text: #f1f5f9;
+  --app-secondary: #cbd5e1;
+  --app-muted: #94a3b8;
+
+  --app-accent-text: color-mix(in srgb, var(--app-accent) 40%, white);
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 20%, var(--app-surface));
+  --app-selection: color-mix(in srgb, var(--app-accent) 32%, var(--app-surface));
+
+  --app-success: #86efac;
+  --app-success-soft: #16382b;
+  --app-success-border: #166534;
+
+  --app-warning: #fdba74;
+  --app-warning-soft: #422818;
+  --app-warning-border: #9a3412;
+
+  --app-danger: #fca5a5;
+  --app-danger-soft: #451f24;
+  --app-danger-border: #991b1b;
+
+  --app-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-app-background: var(--app-background);
+  --color-app-surface: var(--app-surface);
+  --color-app-surface-alt: var(--app-surface-alt);
+  --color-app-hover: var(--app-hover);
+
+  --color-app-border: var(--app-border);
+  --color-app-border-strong: var(--app-border-strong);
+
+  --color-app-text: var(--app-text);
+  --color-app-secondary: var(--app-secondary);
+  --color-app-muted: var(--app-muted);
+
+  --color-accent: var(--app-accent);
+  --color-accent-text: var(--app-accent-text);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-soft: var(--app-accent-soft);
+  --color-selection: var(--app-selection);
+
+  --color-success: var(--app-success);
+  --color-success-soft: var(--app-success-soft);
+  --color-success-border: var(--app-success-border);
+
+  --color-warning: var(--app-warning);
+  --color-warning-soft: var(--app-warning-soft);
+  --color-warning-border: var(--app-warning-border);
+
+  --color-danger: var(--app-danger);
+  --color-danger-soft: var(--app-danger-soft);
+  --color-danger-border: var(--app-danger-border);
+}

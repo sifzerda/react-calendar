@@ -22,25 +22,25 @@ export default function BulkOperationPreview() {
   const config = preview ? AVAILABILITY[preview.selectedStatus] : null;
 
   return (
-    <section className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-      <div className="flex items-center gap-2 text-blue-900">
+    <section className="rounded-lg border border-app-border bg-accent-soft p-4">
+      <div className="flex items-center gap-2 text-accent-text">
         <CalendarRange size={19} />
         <h3 className="text-sm font-semibold">Review bulk changes</h3>
 
-        <button type="button" aria-label="Cancel preview" onClick={cancelPreview} className="ml-auto rounded p-1 hover:bg-blue-100">
+        <button type="button" aria-label="Cancel preview" onClick={cancelPreview} className="ml-auto rounded p-1 hover:bg-selection">
           <X size={18} />
         </button>
       </div>
 
       {loading && (
-        <div role="status" className="mt-3 flex items-center gap-2 text-sm text-blue-700">
+        <div role="status" className="mt-3 flex items-center gap-2 text-sm text-accent-text">
           <LoaderCircle size={17} className="animate-spin" />
           Checking existing availability...
         </div>
       )}
 
       {error && (
-        <div role="alert" className="mt-3 flex items-start gap-2 text-sm text-red-700">
+        <div role="alert" className="mt-3 flex items-start gap-2 text-sm text-danger">
           <AlertCircle size={17} className="shrink-0" />
           {error}
         </div>
@@ -55,15 +55,15 @@ export default function BulkOperationPreview() {
               ["Preserved", preview.skipped],
               ["Unchanged", preview.unchanged],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg border border-blue-100 bg-white p-3">
+              <div key={label} className="rounded-lg border border-app-border bg-app-surface p-3">
                 <p className="text-2xl font-semibold tabular-nums">{value}</p>
-                <p className="text-xs text-gray-500">{label}</p>
+                <p className="text-xs text-app-muted">{label}</p>
               </div>
             ))}
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-gray-600">Selected availability:</span>
+            <span className="text-app-secondary">Selected availability:</span>
 
             <span className={`rounded px-2 py-1 ${config.background} ${config.text}`}>
               {config.label}
@@ -76,14 +76,14 @@ export default function BulkOperationPreview() {
             </span>
           </div>
 
-          <p className="mt-3 text-xs text-blue-800">
+          <p className="mt-3 text-xs text-accent-text">
             {count
               ? "Changes will be added to your drafts. They will not be saved until you press Save changes."
               : "There are no availability changes to apply."}
           </p>
 
           <div className="mt-4 flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={cancelPreview} className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm">
+            <button type="button" onClick={cancelPreview} className="rounded-lg border border-app-border bg-app-surface px-3 py-2 text-sm">
               Cancel
             </button>
 
@@ -91,7 +91,7 @@ export default function BulkOperationPreview() {
               type="button"
               disabled={!count || loading || saving || !online}
               onClick={confirmPreview}
-              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40"
+              className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-40"
             >
               <Check size={17} />
               Apply to {count} {count === 1 ? "date" : "dates"}

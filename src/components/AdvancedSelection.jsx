@@ -21,12 +21,12 @@ export default function AdvancedSelection() {
   const disabled = saving || previewLoading;
 
   return (
-    <section className="overflow-hidden rounded-lg border border-gray-200">
+    <section className="overflow-hidden rounded-lg border border-app-border">
       <button
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
-        className="flex w-full items-center gap-2 bg-gray-50 p-3 text-left text-sm font-medium hover:bg-gray-100"
+        className="flex w-full items-center gap-2 bg-app-surface-alt p-3 text-left text-sm font-medium hover:bg-app-hover"
       >
         <CalendarRange size={18} />
         Advanced selection
@@ -37,7 +37,7 @@ export default function AdvancedSelection() {
       {expanded && (
         <div className="flex flex-col gap-4 p-4">
           <fieldset disabled={disabled}>
-            <legend className="mb-2 text-sm font-medium text-gray-700">
+            <legend className="mb-2 text-sm font-medium text-app-secondary">
               Bulk overwrite behaviour
             </legend>
 
@@ -66,13 +66,13 @@ export default function AdvancedSelection() {
               </label>
             </div>
 
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-app-muted">
               Applies to dragging, Shift-click and custom date ranges.
               Other users' availability will not be changed.
             </p>
           </fieldset>
 
-          <div className="border-t border-gray-200 pt-4">
+          <div className="border-t border-app-border pt-4">
             <DateRangeSelector />
           </div>
         </div>

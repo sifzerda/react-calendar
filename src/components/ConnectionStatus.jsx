@@ -8,29 +8,29 @@ const CONFIG = {
   [CONNECTION.CONNECTING]: {
     label: "Connecting",
     icon: LoaderCircle,
-    color: "text-gray-500",
+    color: "text-app-muted",
     animate: true,
   },
   [CONNECTION.LIVE]: {
     label: "Live",
     icon: Radio,
-    color: "text-green-600",
+    color: "text-success",
   },
   [CONNECTION.RECONNECTING]: {
     label: "Reconnecting",
     icon: RefreshCw,
-    color: "text-orange-600",
+    color: "text-warning",
     animate: true,
   },
   [CONNECTION.OFFLINE]: {
     label: "Offline",
     icon: WifiOff,
-    color: "text-orange-600",
+    color: "text-warning",
   },
   [CONNECTION.ERROR]: {
     label: "Sync failed",
     icon: AlertCircle,
-    color: "text-red-600",
+    color: "text-danger",
   },
 };
 
@@ -54,13 +54,13 @@ export default function ConnectionStatus() {
     config = {
       label: "Saving",
       icon: Save,
-      color: "text-blue-600",
+      color: "text-accent-text",
     };
   } else if (loading) {
     config = {
       label: "Loading",
       icon: LoaderCircle,
-      color: "text-gray-500",
+      color: "text-app-muted",
       animate: true,
     };
   } else if (loadError) {
@@ -69,7 +69,7 @@ export default function ConnectionStatus() {
     config = {
       label: "Syncing",
       icon: RefreshCw,
-      color: "text-blue-600",
+      color: "text-accent-text",
       animate: true,
     };
   }

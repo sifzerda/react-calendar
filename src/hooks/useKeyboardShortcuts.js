@@ -21,6 +21,7 @@ export default function useKeyboardShortcuts() {
       const availability = useAvailabilityStore.getState();
       const selection = useSelectionStore.getState();
 
+      if (document.querySelector("dialog[open]")) return;
       if (availability.saving || event.defaultPrevented) return;
 
       if (event.key === "Escape" && (selection.preview || selection.previewLoading)) {

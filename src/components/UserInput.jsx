@@ -13,12 +13,12 @@ const cancelPreview = useSelectionStore((s) => s.cancelPreview);
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor="user-name" className="text-sm font-medium text-gray-700">
+      <label htmlFor="user-name" className="text-sm font-medium text-app-secondary">
         Your name
       </label>
 
-      <div className="flex max-w-sm items-center gap-3 rounded-lg border border-gray-300 bg-white px-3">
-        <UserRound size={18} className="shrink-0 text-gray-500" />
+      <div className="flex max-w-sm items-center gap-3 rounded-lg border border-app-border-strong bg-app-surface px-3">
+        <UserRound size={18} className="shrink-0 text-app-muted" />
 
         <input
           id="user-name"
@@ -36,7 +36,7 @@ const cancelPreview = useSelectionStore((s) => s.cancelPreview);
         />
       </div>
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-app-muted">
         Your display name must be unique and will be saved with your changes.
       </p>
     </div>
