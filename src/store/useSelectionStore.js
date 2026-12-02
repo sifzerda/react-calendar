@@ -39,7 +39,9 @@ const useSelectionStore = create((set, get) => ({
   clearHighlight: () => {
     if (get().highlightedDates.size) set({ highlightedDates: new Set() });
   },
-  setAnchorDate: (anchorDate) => set({ anchorDate }),
+  setAnchorDate: (anchorDate) => {
+    if (get().anchorDate !== anchorDate) set({ anchorDate });
+  },
 
   setOverwrite: (overwrite) => {
     if (!Object.values(OVERWRITE).includes(overwrite)) return;
@@ -53,9 +55,8 @@ const useSelectionStore = create((set, get) => ({
 
   cancelPreview: () => {
     previewRequestId++;
-    set({
-      ...EMPTY_PREVIEW,
-    });
+    const { preview, previewLoading, previewError } = get();
+    if (preview || previewLoading || previewError) set(EMPTY_PREVIEW);
   },
 
   resetSelection: () => {
@@ -87,6 +88,7 @@ const useSelectionStore = create((set, get) => ({
       return;
     }
     const overwrite = isClear ? OVERWRITE.REPLACE : get().overwrite;
+    const snapshot = { userId: identity.userId, name: identity.name.trim(), selectedStatus, startTime, endTime, editRevision };
     const requestId = ++previewRequestId;
     set({ ...EMPTY_PREVIEW, previewLoading: true });
 
@@ -98,12 +100,7 @@ const useSelectionStore = create((set, get) => ({
       if (
         !useCalendarStore.getState().isEditing ||
         latest.saving ||
-        latest.editRevision !== editRevision ||
-        latest.selectedStatus !== selectedStatus ||
-        latest.startTime !== startTime ||
-        latest.endTime !== endTime ||
-        user.userId !== identity.userId ||
-        user.name.trim() !== identity.name.trim()
+        !previewMatches(snapshot, latest, user)
       ) {
         set({ previewError: "Editing settings changed. Generate the preview again." });
         return;

@@ -27,7 +27,7 @@ function getDateFromElement(element, container) {
 }
 
 function selectDate(date, shiftKey = false) {
-  if (!date || !canApplyAvailability()) return;
+  if (!date) return;
 
   const selection = useSelectionStore.getState();
 
@@ -51,26 +51,22 @@ export default function useCalendarSelection() {
   const isEditing = useCalendarStore((s) => s.isEditing);
   const touchMode = useSelectionStore((s) => s.touchMode);
 
-  /* -------------------- CLEANUP -------------------- */
+  const clearGesture = useCallback(() => {
+    const current = gesture.current;
+    gesture.current = null;
+    if (current?.container.hasPointerCapture(current.pointerId)) {
+      current.container.releasePointerCapture(current.pointerId);
+    }
+    useSelectionStore.getState().clearHighlight();
+    return current;
+  }, []);
 
-  useEffect(() => {
-    return () => {
-      const current = gesture.current;
-
-      gesture.current = null;
-
-      if (current?.container.hasPointerCapture(current.pointerId)) {
-        current.container.releasePointerCapture(current.pointerId);
-      }
-
-      useSelectionStore.getState().clearHighlight();
-    };
-  }, [currentMonth, isEditing, touchMode]);
+  useEffect(() => () => { clearGesture(); }, [currentMonth, isEditing, touchMode, clearGesture]);
 
   /* -------------------- POINTER DOWN -------------------- */
 
   const onPointerDown = useCallback((event) => {
-    if (!event.isPrimary || event.button !== 0 || !canApplyAvailability()) return;
+    if (gesture.current || !event.isPrimary || event.button !== 0 || !canApplyAvailability()) return;
 
     const container = event.currentTarget;
     const date = getDateFromElement(event.target, container);
@@ -113,9 +109,7 @@ export default function useCalendarSelection() {
     if (!current || current.pointerId !== event.pointerId) return;
 
     if (current.tapOnly) {
-      const distance = Math.hypot(event.clientX - current.startX, event.clientY - current.startY);
-
-      if (distance > TAP_THRESHOLD) current.moved = true;
+      if (!current.moved && Math.hypot(event.clientX - current.startX, event.clientY - current.startY) > TAP_THRESHOLD) current.moved = true;
 
       return;
     }
@@ -139,15 +133,9 @@ export default function useCalendarSelection() {
 
     if (!current || current.pointerId !== event.pointerId) return;
 
-    gesture.current = null;
+    clearGesture();
 
     const selection = useSelectionStore.getState();
-
-    selection.clearHighlight();
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
 
     if (!canApplyAvailability()) return;
 
@@ -173,41 +161,26 @@ export default function useCalendarSelection() {
 
     const dates = [...current.dates];
 
-    selection.setAnchorDate(current.startDate);
-
     if (dates.length === 1) {
       selectDate(dates[0]);
     } else {
+      selection.setAnchorDate(current.startDate);
       void selection.preparePreview(dates);
     }
-  }, []);
+  }, [clearGesture]);
 
   /* -------------------- CANCEL -------------------- */
 
   const cancelGesture = useCallback((event) => {
     if (gesture.current?.pointerId !== event.pointerId) return;
 
-    gesture.current = null;
-
-    useSelectionStore.getState().clearHighlight();
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  }, []);
-
-  const onLostPointerCapture = useCallback((event) => {
-    if (gesture.current?.pointerId !== event.pointerId) return;
-
-    gesture.current = null;
-
-    useSelectionStore.getState().clearHighlight();
-  }, []);
+    clearGesture();
+  }, [clearGesture]);
 
   /* -------------------- KEYBOARD CLICK -------------------- */
 
   const onClick = useCallback((event) => {
-    if (event.detail !== 0) return;
+    if (event.detail !== 0 || !canApplyAvailability()) return;
 
     const date = getDateFromElement(event.target, event.currentTarget);
 
@@ -219,7 +192,7 @@ export default function useCalendarSelection() {
     onPointerMove,
     onPointerUp,
     onPointerCancel: cancelGesture,
-    onLostPointerCapture,
+    onLostPointerCapture: cancelGesture,
     onClick,
   };
 }
