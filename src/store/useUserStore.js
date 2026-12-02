@@ -1,10 +1,21 @@
 // src/store/useUserStore.js
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { preferenceStorage } from "../utils/preferenceStorage";
 import { getSession, ensureAuthenticated } from "../services/authService";
 import { getProfile, saveProfile } from "../services/profileService";
 import { getLegacyPreferences } from "../utils/migrationUtils";
 const legacy = getLegacyPreferences();
+
+async function loadIdentity(userId, get, set) {
+  const profile = await getProfile(userId);
+  set({
+    userId,
+    name: profile?.display_name ?? get().name,
+    savedName: profile?.display_name ?? "",
+    profileReady: Boolean(profile),
+  });
+}
 const useUserStore = create(
   persist(
     (set, get) => ({
@@ -21,13 +32,7 @@ const useUserStore = create(
         try {
           const session = await getSession();
           if (!session?.user) return;
-          const profile = await getProfile(session.user.id);
-          set({
-            userId: session.user.id,
-            name: profile?.display_name ?? get().name,
-            savedName: profile?.display_name ?? "",
-            profileReady: Boolean(profile),
-          });
+          await loadIdentity(session.user.id, get, set);
         } catch (error) {
           set({ error: error.message });
         }
@@ -39,13 +44,7 @@ const useUserStore = create(
 
         try {
           const user = await ensureAuthenticated();
-          const profile = await getProfile(user.id);
-          set({
-            userId: user.id,
-            name: profile?.display_name ?? get().name,
-            savedName: profile?.display_name ?? "",
-            profileReady: Boolean(profile),
-          });
+          await loadIdentity(user.id, get, set);
           return true;
         } catch (error) {
           set({ error: error.message });
@@ -78,6 +77,7 @@ const useUserStore = create(
     }),
     {
       name: "availability-user-v2",
+      storage: preferenceStorage(),
       version: 1,
 
       partialize: (state) => ({

@@ -9,15 +9,22 @@ import { STATUS } from "../constants/availability";
 import { entriesEqual } from "../utils/conflictUtils";
 import { normaliseDates, getEffectiveEntry, OVERWRITE, MAX_SELECTION_DAYS } from "../utils/selectionUtils";
 let previewRequestId = 0;
+const EMPTY_PREVIEW = Object.freeze({ preview: null, previewLoading: false, previewError: null });
+
+function previewMatches(preview, state, user) {
+  return preview.editRevision === state.editRevision &&
+    preview.selectedStatus === state.selectedStatus &&
+    preview.startTime === state.startTime &&
+    preview.endTime === state.endTime &&
+    preview.userId === user.userId && preview.name === user.name.trim();
+}
 const useSelectionStore = create((set, get) => ({
   highlightedDates: new Set(),
   anchorDate: null,
 
   overwrite: OVERWRITE.REPLACE,
 
-  preview: null,
-  previewLoading: false,
-  previewError: null,
+  ...EMPTY_PREVIEW,
   touchMode: "tap",
 
   setTouchMode: (touchMode) => {
@@ -29,7 +36,9 @@ const useSelectionStore = create((set, get) => ({
   },
 
   setHighlightedDates: (dates) => set({ highlightedDates: new Set(dates) }),
-  clearHighlight: () => set({ highlightedDates: new Set() }),
+  clearHighlight: () => {
+    if (get().highlightedDates.size) set({ highlightedDates: new Set() });
+  },
   setAnchorDate: (anchorDate) => set({ anchorDate }),
 
   setOverwrite: (overwrite) => {
@@ -38,18 +47,14 @@ const useSelectionStore = create((set, get) => ({
     previewRequestId++;
     set({
       overwrite,
-      preview: null,
-      previewLoading: false,
-      previewError: null,
+      ...EMPTY_PREVIEW,
     });
   },
 
   cancelPreview: () => {
     previewRequestId++;
     set({
-      preview: null,
-      previewLoading: false,
-      previewError: null,
+      ...EMPTY_PREVIEW,
     });
   },
 
@@ -58,9 +63,7 @@ const useSelectionStore = create((set, get) => ({
     set({
       highlightedDates: new Set(),
       anchorDate: null,
-      preview: null,
-      previewLoading: false,
-      previewError: null,
+      ...EMPTY_PREVIEW,
       touchMode: "tap",
     });
   },
@@ -85,11 +88,7 @@ const useSelectionStore = create((set, get) => ({
     }
     const overwrite = isClear ? OVERWRITE.REPLACE : get().overwrite;
     const requestId = ++previewRequestId;
-    set({
-      preview: null,
-      previewLoading: true,
-      previewError: null,
-    });
+    set({ ...EMPTY_PREVIEW, previewLoading: true });
 
     try {
       const remote = await fetchUserAvailability(identity.userId, dates);
@@ -167,14 +166,7 @@ const useSelectionStore = create((set, get) => ({
     if (!preview || previewLoading || !navigator.onLine) return false;
     const state = useAvailabilityStore.getState();
     const user = useUserStore.getState();
-    if (
-      preview.editRevision !== state.editRevision ||
-      preview.selectedStatus !== state.selectedStatus ||
-      preview.startTime !== state.startTime ||
-      preview.endTime !== state.endTime ||
-      preview.userId !== user.userId ||
-      preview.name !== user.name.trim()
-    ) {
+    if (!previewMatches(preview, state, user)) {
       set({
         preview: null,
         previewError: "Editing settings changed. Generate a new preview.",
@@ -191,22 +183,17 @@ const useSelectionStore = create((set, get) => ({
         !entriesEqual(remote[date], preview.confirmed[date])
       );
       if (changed) {
-        await get().preparePreview(preview.dates);
-        set({
-          previewError: "Saved availability changed. Review the updated preview.",
-        });
+        const refresh = get().preparePreview(preview.dates);
+        const refreshId = previewRequestId;
+        await refresh;
+        if (refreshId === previewRequestId && get().preview) {
+          set({ previewError: "Saved availability changed. Review the updated preview." });
+        }
         return false;
       }
       const latest = useAvailabilityStore.getState();
       const identity = useUserStore.getState();
-      if (
-        latest.editRevision !== preview.editRevision ||
-        latest.selectedStatus !== preview.selectedStatus ||
-        latest.startTime !== preview.startTime ||
-        latest.endTime !== preview.endTime ||
-        identity.userId !== preview.userId ||
-        identity.name.trim() !== preview.name
-      ) {
+      if (!previewMatches(preview, latest, identity)) {
         set({
           preview: null,
           previewError: "Editing settings changed. Generate a new preview.",

@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { preferenceStorage } from "../utils/preferenceStorage";
 import { STATUS, AVAILABILITY } from "../constants/availability";
 import { fetchAvailability, fetchUserAvailability, saveAvailability } from "../services/availabilityService";
 import { validAvailabilityTimes } from "../utils/availabilityUtils";
@@ -28,6 +29,14 @@ const legacy = getLegacyPreferences();
 
 let loadRequestId = 0;
 
+function resetHistory(state) {
+    return { undoStack: [], redoStack: [], editRevision: state.editRevision + 1 };
+}
+
+function resetDrafts(state) {
+    return { drafts: {}, baselines: {}, conflicts: {}, ...resetHistory(state) };
+}
+
 function isDateLoaded(date, range) {
     return Boolean(range && date >= range.startDate && date <= range.endDate);
 }
@@ -40,12 +49,14 @@ function sameRange(range, startDate, endDate) {
 
 function reconcileEntries(previous, incoming) {
     const entries = {};
+    let allUnchanged = Object.keys(previous).length === Object.keys(incoming).length;
 
     for (const [date, incomingDay] of Object.entries(incoming)) {
         const previousDay = previous[date];
 
         if (!previousDay) {
             entries[date] = incomingDay;
+            allUnchanged = false;
             continue;
         }
 
@@ -64,9 +75,10 @@ function reconcileEntries(previous, incoming) {
         }
 
         entries[date] = unchanged ? previousDay : day;
+        if (!unchanged) allUnchanged = false;
     }
 
-    return entries;
+    return allUnchanged ? previous : entries;
 }
 
 /* -------------------- CONFLICT DETECTION -------------------- */
@@ -367,7 +379,7 @@ const useAvailabilityStore = create(
 
                     delete conflicts[date];
 
-                    return { drafts, baselines, conflicts, undoStack: [], redoStack: [], editRevision: state.editRevision + 1, error: null };
+                    return { drafts, baselines, conflicts, ...resetHistory(state), error: null };
                 });
             },
 
@@ -377,13 +389,8 @@ const useAvailabilityStore = create(
                 if (get().saving) return;
 
                 set((state) => ({
-                    drafts: {},
-                    baselines: {},
-                    conflicts: {},
-                    undoStack: [],
-                    redoStack: [],
+                    ...resetDrafts(state),
                     error: null,
-                    editRevision: state.editRevision + 1,
                 }));
             },
 
@@ -473,12 +480,7 @@ const useAvailabilityStore = create(
 
                         return {
                             entries,
-                            drafts: {},
-                            baselines: {},
-                            conflicts: {},
-                            undoStack: [],
-                            redoStack: [],
-                            editRevision: state.editRevision + 1,
+                            ...resetDrafts(state),
                         };
                     });
 
@@ -535,6 +537,7 @@ const useAvailabilityStore = create(
         }),
         {
             name: "availability-preferences-v2",
+            storage: preferenceStorage(),
             version: 1,
 
             partialize: (state) => ({
