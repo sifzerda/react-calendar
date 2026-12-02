@@ -4,7 +4,6 @@ export const THEMES = Object.freeze({
   DARK: "dark",
   SYSTEM: "system",
 });
-
 export const ACCENT_COLORS = Object.freeze({
   blue: { label: "Blue", color: "#2563eb" },
   purple: { label: "Purple", color: "#9333ea" },
@@ -14,7 +13,6 @@ export const ACCENT_COLORS = Object.freeze({
   pink: { label: "Pink", color: "#be185d" },
   slate: { label: "Slate", color: "#475569" },
 });
-
 export const DENSITIES = Object.freeze({
   compact: {
     label: "Compact",
@@ -29,7 +27,6 @@ export const DENSITIES = Object.freeze({
     description: "Larger cells with additional space",
   },
 });
-
 export const DEFAULT_APPEARANCE = Object.freeze({
   theme: THEMES.SYSTEM,
   accent: "blue",

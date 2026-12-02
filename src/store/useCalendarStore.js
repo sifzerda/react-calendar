@@ -1,8 +1,6 @@
 // src/store/useCalendarStore.js
-
 import { create } from "zustand";
 import { addMonths, startOfMonth } from "date-fns";
-
 const useCalendarStore = create((set) => ({
   currentMonth: startOfMonth(new Date()),
   isEditing: false,
@@ -30,5 +28,4 @@ const useCalendarStore = create((set) => ({
       currentMonth: startOfMonth(date),
     }),
 }));
-
 export default useCalendarStore;

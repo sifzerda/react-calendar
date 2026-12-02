@@ -4,13 +4,10 @@ import { Settings, Palette, RotateCcw } from "lucide-react";
 import AppearanceSettings from "./AppearanceSettings";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useSelectionStore from "../store/useSelectionStore";
-
 const menuItemClass = "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-app-hover disabled:opacity-40";
-
 export default function CalendarSettings() {
   const [open, setOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
-
   const resetPreferences = useAvailabilityStore((s) => s.resetPreferences);
   const saving = useAvailabilityStore((s) => s.saving);
 
@@ -24,7 +21,6 @@ export default function CalendarSettings() {
     resetPreferences();
     setOpen(false);
   }
-
   return (
     <div className="relative">
       <button

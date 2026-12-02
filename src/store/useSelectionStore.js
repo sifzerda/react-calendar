@@ -7,9 +7,7 @@ import { fetchUserAvailability } from "../services/availabilityService";
 import { STATUS } from "../constants/availability";
 import { entrySignature } from "../utils/conflictUtils";
 import { normaliseDates, getEffectiveEntry, OVERWRITE, MAX_SELECTION_DAYS } from "../utils/selectionUtils";
-
 let previewRequestId = 0;
-
 const useSelectionStore = create((set, get) => ({
   highlightedDates: new Set(),
   anchorDate: null,
@@ -23,7 +21,6 @@ const useSelectionStore = create((set, get) => ({
 
   setTouchMode: (touchMode) => {
     if (!["tap", "drag"].includes(touchMode)) return;
-
     set({
       touchMode,
       highlightedDates: new Set(),
@@ -38,7 +35,6 @@ const useSelectionStore = create((set, get) => ({
     if (!Object.values(OVERWRITE).includes(overwrite)) return;
 
     previewRequestId++;
-
     set({
       overwrite,
       preview: null,
@@ -49,7 +45,6 @@ const useSelectionStore = create((set, get) => ({
 
   cancelPreview: () => {
     previewRequestId++;
-
     set({
       preview: null,
       previewLoading: false,
@@ -59,7 +54,6 @@ const useSelectionStore = create((set, get) => ({
 
   resetSelection: () => {
     previewRequestId++;
-
     set({
       highlightedDates: new Set(),
       anchorDate: null,
@@ -75,27 +69,21 @@ const useSelectionStore = create((set, get) => ({
     const identity = useUserStore.getState();
     const state = useAvailabilityStore.getState();
     const { isEditing } = useCalendarStore.getState();
-
     if (!isEditing || state.saving || !navigator.onLine) return;
     if (!identity.userId || !identity.name.trim()) return;
-
     if (!dates.length || dates.length > MAX_SELECTION_DAYS) {
       set({ previewError: "Select between 1 and 366 valid dates." });
       return;
     }
-
     const { selectedStatus, startTime, endTime, editRevision } = state;
     const isPartial = selectedStatus === STATUS.PARTIAL;
     const isClear = selectedStatus === STATUS.CLEAR;
-
     if (isPartial && (!startTime || !endTime || startTime >= endTime)) {
       set({ previewError: "Enter a valid availability time range." });
       return;
     }
-
     const overwrite = isClear ? OVERWRITE.REPLACE : get().overwrite;
     const requestId = ++previewRequestId;
-
     set({
       preview: null,
       previewLoading: true,
@@ -104,12 +92,9 @@ const useSelectionStore = create((set, get) => ({
 
     try {
       const remote = await fetchUserAvailability(identity.userId, dates);
-
       if (requestId !== previewRequestId) return;
-
       const latest = useAvailabilityStore.getState();
       const user = useUserStore.getState();
-
       if (
         !useCalendarStore.getState().isEditing ||
         latest.saving ||
@@ -123,13 +108,10 @@ const useSelectionStore = create((set, get) => ({
         set({ previewError: "Editing settings changed. Generate the preview again." });
         return;
       }
-
       const changes = {};
       const confirmed = {};
-
       let skipped = 0;
       let unchanged = 0;
-
       const entry = isClear ? null : {
         userId: user.userId,
         name: user.name.trim(),
@@ -140,14 +122,11 @@ const useSelectionStore = create((set, get) => ({
 
       for (const date of dates) {
         confirmed[date] = remote[date] ?? null;
-
         const existing = getEffectiveEntry(date, latest.drafts, confirmed);
-
         if (overwrite === OVERWRITE.EMPTY_ONLY && existing) {
           skipped++;
           continue;
         }
-
         if (entrySignature(existing) === entrySignature(entry)) {
           unchanged++;
           continue;
@@ -155,7 +134,6 @@ const useSelectionStore = create((set, get) => ({
 
         changes[date] = entry;
       }
-
       set({
         preview: {
           userId: user.userId,
@@ -185,12 +163,9 @@ const useSelectionStore = create((set, get) => ({
 
   confirmPreview: async () => {
     const { preview, previewLoading } = get();
-
     if (!preview || previewLoading || !navigator.onLine) return false;
-
     const state = useAvailabilityStore.getState();
     const user = useUserStore.getState();
-
     if (
       preview.editRevision !== state.editRevision ||
       preview.selectedStatus !== state.selectedStatus ||
@@ -203,36 +178,26 @@ const useSelectionStore = create((set, get) => ({
         preview: null,
         previewError: "Editing settings changed. Generate a new preview.",
       });
-
       return false;
     }
-
     const requestId = ++previewRequestId;
-
     set({ previewLoading: true, previewError: null });
 
     try {
       const remote = await fetchUserAvailability(preview.userId, preview.dates);
-
       if (requestId !== previewRequestId) return false;
-
       const changed = preview.dates.some((date) =>
         entrySignature(remote[date]) !== entrySignature(preview.confirmed[date])
       );
-
       if (changed) {
         await get().preparePreview(preview.dates);
-
         set({
           previewError: "Saved availability changed. Review the updated preview.",
         });
-
         return false;
       }
-
       const latest = useAvailabilityStore.getState();
       const identity = useUserStore.getState();
-
       if (
         latest.editRevision !== preview.editRevision ||
         latest.selectedStatus !== preview.selectedStatus ||
@@ -245,22 +210,17 @@ const useSelectionStore = create((set, get) => ({
           preview: null,
           previewError: "Editing settings changed. Generate a new preview.",
         });
-
         return false;
       }
-
       const success = latest.applyBulkChanges(preview);
-
       if (success) {
         set({ preview: null, previewError: null });
       }
-
       return success;
     } catch (error) {
       if (requestId === previewRequestId) {
         set({ previewError: error.message || "Unable to apply changes." });
       }
-
       return false;
     } finally {
       if (requestId === previewRequestId) {
@@ -269,5 +229,4 @@ const useSelectionStore = create((set, get) => ({
     }
   },
 }));
-
 export default useSelectionStore;

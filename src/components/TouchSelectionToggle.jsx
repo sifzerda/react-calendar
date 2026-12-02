@@ -2,19 +2,16 @@
 import { Hand, MousePointer2 } from "lucide-react";
 import useSelectionStore from "../store/useSelectionStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
-
 export default function TouchSelectionToggle() {
   const touchMode = useSelectionStore((s) => s.touchMode);
   const setTouchMode = useSelectionStore((s) => s.setTouchMode);
   const previewLoading = useSelectionStore((s) => s.previewLoading);
   const saving = useAvailabilityStore((s) => s.saving);
-
   const disabled = saving || previewLoading;
 
   function buttonClass(mode) {
     return `flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors ${touchMode === mode ? "bg-accent text-white" : "text-app-secondary hover:bg-app-hover"} disabled:opacity-50`;
   }
-
   return (
     <section className="touch-selection-controls">
       <p className="mb-2 text-xs font-medium text-app-secondary">

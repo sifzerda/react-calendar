@@ -2,7 +2,6 @@
 import { useEffect } from "react";
 import useParticipantStore from "../store/useParticipantStore";
 import useOnlineStatus from "./useOnlineStatus";
-
 export default function useParticipants() {
   const online = useOnlineStatus();
   const loadParticipants = useParticipantStore((s) => s.loadParticipants);
@@ -19,7 +18,6 @@ export default function useParticipants() {
     refresh();
 
     window.addEventListener("focus", refresh);
-
     return () => {
       window.removeEventListener("focus", refresh);
     };

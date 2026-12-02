@@ -4,23 +4,17 @@ import useSelectionStore from "../store/useSelectionStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import { AVAILABILITY, STATUS } from "../constants/availability";
-
 export default function BulkOperationPreview() {
   const preview = useSelectionStore((s) => s.preview);
   const loading = useSelectionStore((s) => s.previewLoading);
   const error = useSelectionStore((s) => s.previewError);
-
   const confirmPreview = useSelectionStore((s) => s.confirmPreview);
   const cancelPreview = useSelectionStore((s) => s.cancelPreview);
-
   const saving = useAvailabilityStore((s) => s.saving);
   const online = useOnlineStatus();
-
   if (!preview && !loading && !error) return null;
-
   const count = preview ? Object.keys(preview.changes).length : 0;
   const config = preview ? AVAILABILITY[preview.selectedStatus] : null;
-
   return (
     <section className="rounded-lg border border-app-border bg-accent-soft p-4">
       <div className="flex items-center gap-2 text-accent-text">

@@ -1,20 +1,16 @@
 // src/components/SaveControls.jsx
-
 import { Save, X, LoaderCircle } from "lucide-react";
 import useCalendarStore from "../store/useCalendarStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useUserStore from "../store/useUserStore";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import useSelectionStore from "../store/useSelectionStore";
-
 export default function SaveControls({ onSaved, onCancelled }) {
   const stopEditing = useCalendarStore((s) => s.stopEditing);
-
   const count = useAvailabilityStore((s) => Object.keys(s.drafts).length);
   const saving = useAvailabilityStore((s) => s.saving);
   const saveChanges = useAvailabilityStore((s) => s.saveChanges);
   const discardDrafts = useAvailabilityStore((s) => s.discardDrafts);
-
   const name = useUserStore((s) => s.name);
   const savedName = useUserStore((s) => s.savedName);
   const profileReady = useUserStore((s) => s.profileReady);
@@ -22,15 +18,12 @@ export default function SaveControls({ onSaved, onCancelled }) {
   const conflictCount = useAvailabilityStore((s) => Object.keys(s.conflicts).length);
   const hasPreview = useSelectionStore((s) => Boolean(s.preview));
   const previewLoading = useSelectionStore((s) => s.previewLoading);
-
   const online = useOnlineStatus();
-
   const nameChanged = !profileReady || name.trim() !== savedName;
   const dirty = count > 0 || nameChanged;
 
   async function handleSave() {
     const success = await saveChanges();
-
     if (success) {
       onSaved?.();
       stopEditing();
@@ -39,7 +32,6 @@ export default function SaveControls({ onSaved, onCancelled }) {
 
   function handleCancel() {
     if (saving) return;
-
     if ((dirty || hasPreview || previewLoading) && !window.confirm("Discard unsaved changes and selections? Previously saved changes will remain.")) {
       return;
     }
@@ -49,9 +41,7 @@ export default function SaveControls({ onSaved, onCancelled }) {
     onCancelled?.();
     stopEditing();
   }
-
   const Icon = saving ? LoaderCircle : Save;
-
   return (
     <div className="flex flex-wrap items-center gap-2">
       {count > 0 && (

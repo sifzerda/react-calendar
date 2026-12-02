@@ -1,5 +1,4 @@
 import { Check, X, HelpCircle, Clock, Eraser } from "lucide-react";
-
 export const STATUS = Object.freeze({
   AVAILABLE: "available",
   UNAVAILABLE: "unavailable",
@@ -7,7 +6,6 @@ export const STATUS = Object.freeze({
   PARTIAL: "partial",
   CLEAR: "clear",
 });
-
 export const AVAILABILITY = {
   [STATUS.AVAILABLE]: {
     label: "Available",
@@ -45,5 +43,4 @@ export const AVAILABILITY = {
     hover: "hover:bg-gray-300",
   },
 };
-
 export const AVAILABILITY_STATUSES = Object.values(STATUS);

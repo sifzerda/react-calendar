@@ -12,9 +12,7 @@ function EntrySummary({ entry }) {
       </span>
     );
   }
-
   const config = AVAILABILITY[entry.status];
-
   return (
     <span className={`rounded-md px-2 py-1 text-xs ${config.background} ${config.text}`}>
       {config.label}
@@ -27,16 +25,12 @@ function EntrySummary({ entry }) {
     </span>
   );
 }
-
 export default function ConflictWarning() {
   const conflicts = useAvailabilityStore((s) => s.conflicts);
   const resolveConflict = useAvailabilityStore((s) => s.resolveConflict);
   const saving = useAvailabilityStore((s) => s.saving);
-
   const dates = Object.keys(conflicts).sort();
-
   if (!dates.length) return null;
-
   return (
     <section role="alert" className="mx-4 my-3 rounded-lg border border-warning-border bg-warning-soft p-4">
       <div className="flex items-center gap-2 text-warning">
@@ -55,7 +49,6 @@ export default function ConflictWarning() {
       <div className="mt-4 flex max-h-80 flex-col gap-2 overflow-y-auto">
         {dates.map((date) => {
           const conflict = conflicts[date];
-
           return (
             <div key={date} className="rounded-lg border border-warning-border bg-app-surface p-3">
               <p className="mb-3 text-sm font-semibold">

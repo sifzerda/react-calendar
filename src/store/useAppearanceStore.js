@@ -2,7 +2,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { THEMES, ACCENT_COLORS, DENSITIES, DEFAULT_APPEARANCE } from "../constants/appearance";
-
 const useAppearanceStore = create(
   persist(
     (set) => ({
@@ -34,5 +33,4 @@ const useAppearanceStore = create(
     }
   )
 );
-
 export default useAppearanceStore;

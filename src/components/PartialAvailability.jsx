@@ -1,9 +1,7 @@
 // src/components/PartialAvailability.jsx
-
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import { STATUS } from "../constants/availability";
 import useSelectionStore from "../store/useSelectionStore";
-
 export default function PartialAvailability() {
   const status = useAvailabilityStore((s) => s.selectedStatus);
   const startTime = useAvailabilityStore((s) => s.startTime);
@@ -12,13 +10,9 @@ export default function PartialAvailability() {
   const setEndTime = useAvailabilityStore((s) => s.setEndTime);
   const cancelPreview = useSelectionStore((s) => s.cancelPreview);
   const saving = useAvailabilityStore((s) => s.saving);
-
   if (status !== STATUS.PARTIAL) return null;
-
   const invalid = !startTime || !endTime || startTime >= endTime;
-
   const inputClass = "rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm";
-
   return (
     <div className="rounded-lg border border-app-border bg-accent-soft p-3">
       <div className="flex flex-wrap items-end gap-3">

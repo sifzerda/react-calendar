@@ -1,8 +1,6 @@
 // src/components/Calendar.jsx
-
 import { useEffect, useState } from "react";
 import { Eye, Pencil, UserRound, AlertCircle } from "lucide-react";
-
 import CalendarHeader from "./CalendarHeader";
 import CalendarGrid from "./CalendarGrid";
 import AvailabilityToolbar from "./AvailabilityToolbar";
@@ -13,48 +11,35 @@ import ConnectionStatus from "./ConnectionStatus";
 import SaveControls from "./SaveControls";
 import LocalMigration from "./LocalMigration";
 import ConflictWarning from "./ConflictWarning";
-
 import useCalendarSync from "../hooks/useCalendarSync";
 import useUnsavedChanges from "../hooks/useUnsavedChanges";
 import useKeyboardShortcuts from "../hooks/useKeyboardShortcuts";
-
 import useSelectionStore from "../store/useSelectionStore";
 import useCalendarStore from "../store/useCalendarStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useUserStore from "../store/useUserStore";
-
 import { clearLegacyData } from "../utils/migrationUtils";
 import { getCalendarDays } from "../utils/calendarUtils";
-
 export default function Calendar() {
   const [imported, setImported] = useState(false);
   const [restoring, setRestoring] = useState(true);
-
   const isEditing = useCalendarStore((s) => s.isEditing);
-
   const name = useUserStore((s) => s.name);
   const savedName = useUserStore((s) => s.savedName);
   const restoreIdentity = useUserStore((s) => s.restoreIdentity);
   const authError = useUserStore((s) => s.error);
-
   const saveError = useAvailabilityStore((s) => s.error);
   const loadError = useAvailabilityStore((s) => s.loadError);
   const loadEntries = useAvailabilityStore((s) => s.loadEntries);
   const saving = useAvailabilityStore((s) => s.saving);
-
   const resetSelection = useSelectionStore((s) => s.resetSelection);
-
   const error = authError || saveError || loadError;
   const ModeIcon = isEditing ? Pencil : Eye;
   const displayName = isEditing ? name : savedName;
 
-  /* -------------------- HOOKS -------------------- */
-
   useCalendarSync();
   useUnsavedChanges();
   useKeyboardShortcuts();
-
-  /* -------------------- RESTORE IDENTITY -------------------- */
 
   useEffect(() => {
     let active = true;
@@ -62,13 +47,10 @@ export default function Calendar() {
     restoreIdentity().finally(() => {
       if (active) setRestoring(false);
     });
-
     return () => {
       active = false;
     };
   }, [restoreIdentity]);
-
-  /* -------------------- EDITING SESSION -------------------- */
 
   function resetEditingSession() {
     setImported(false);
@@ -85,8 +67,6 @@ export default function Calendar() {
     resetEditingSession();
   }
 
-  /* -------------------- RETRY LOADING -------------------- */
-
   async function retryLoading() {
     const days = getCalendarDays(useCalendarStore.getState().currentMonth);
 
@@ -94,9 +74,6 @@ export default function Calendar() {
       background: true,
     });
   }
-
-  /* -------------------- RENDER -------------------- */
-
   return (
     <section className="calendar-shell">
 

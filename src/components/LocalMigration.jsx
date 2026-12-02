@@ -1,22 +1,17 @@
 // src/components/LocalMigration.jsx
-
 import { useState } from "react";
 import { Database, Download, X } from "lucide-react";
 import { getLegacyEntries, clearLegacyData } from "../utils/migrationUtils";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useUserStore from "../store/useUserStore";
 import useOnlineStatus from "../hooks/useOnlineStatus";
-
 export default function LocalMigration({ imported, setImported }) {
   const [entries, setEntries] = useState(getLegacyEntries);
-
   const name = useUserStore((s) => s.name);
   const saving = useAvailabilityStore((s) => s.saving);
   const importLegacyEntries = useAvailabilityStore((s) => s.importLegacyEntries);
   const online = useOnlineStatus();
-
   const count = Object.keys(entries).length;
-
   if (!count) return null;
 
   function handleImport() {
@@ -33,7 +28,6 @@ export default function LocalMigration({ imported, setImported }) {
     clearLegacyData();
     setEntries({});
   }
-
   return (
     <div className="mx-4 mt-4 rounded-lg border border-app-border bg-accent-soft p-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-accent-text">

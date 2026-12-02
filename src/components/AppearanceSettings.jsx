@@ -3,20 +3,16 @@ import { useEffect, useRef } from "react";
 import { Sun, Moon, Monitor, Check, X, Palette, RotateCcw } from "lucide-react";
 import useAppearanceStore from "../store/useAppearanceStore";
 import { ACCENT_COLORS, DENSITIES } from "../constants/appearance";
-
 const THEME_OPTIONS = [
   { id: "light", label: "Light", icon: Sun },
   { id: "dark", label: "Dark", icon: Moon },
   { id: "system", label: "System", icon: Monitor },
 ];
-
 export default function AppearanceSettings({ onClose }) {
   const dialogRef = useRef(null);
-
   const theme = useAppearanceStore((s) => s.theme);
   const accent = useAppearanceStore((s) => s.accent);
   const density = useAppearanceStore((s) => s.density);
-
   const setTheme = useAppearanceStore((s) => s.setTheme);
   const setAccent = useAppearanceStore((s) => s.setAccent);
   const setDensity = useAppearanceStore((s) => s.setDensity);
@@ -24,9 +20,7 @@ export default function AppearanceSettings({ onClose }) {
 
   useEffect(() => {
     const dialog = dialogRef.current;
-
     if (!dialog.open) dialog.showModal();
-
     return () => {
       if (dialog.open) dialog.close();
     };
@@ -35,7 +29,6 @@ export default function AppearanceSettings({ onClose }) {
   function handleBackdrop(event) {
     if (event.target === dialogRef.current) onClose();
   }
-
   return (
     <dialog
       ref={dialogRef}

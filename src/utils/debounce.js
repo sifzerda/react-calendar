@@ -1,6 +1,5 @@
 
 // src/utils/debounce.js
-
 export function debounce(callback, delay = 300, maxWait = 1500) {
   let timeout = null;
   let startedAt = null;
@@ -15,7 +14,6 @@ export function debounce(callback, delay = 300, maxWait = 1500) {
     startedAt ??= Date.now();
 
     clearTimeout(timeout);
-
     const elapsed = Date.now() - startedAt;
     const remaining = Math.max(0, maxWait - elapsed);
 
@@ -26,6 +24,5 @@ export function debounce(callback, delay = 300, maxWait = 1500) {
   }
 
   debounced.cancel = cancel;
-
   return debounced;
 }
