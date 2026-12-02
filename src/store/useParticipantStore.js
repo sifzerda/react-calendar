@@ -1,6 +1,6 @@
 // src/store/useParticipantStore.js
 import { create } from "zustand";
-import { fetchParticipantIds } from "../services/profileService";
+import { fetchParticipantIds } from "../services/identityService";
 let pendingRequest = null;
 let refreshQueued = false;
 const useParticipantStore = create((set, get) => ({

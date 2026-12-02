@@ -2,8 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { preferenceStorage } from "../utils/preferenceStorage";
-import { getSession, ensureAuthenticated } from "../services/authService";
-import { getProfile, saveProfile } from "../services/profileService";
+import { getSession, ensureAuthenticated, getProfile, saveProfile } from "../services/identityService";
 import { getLegacyPreferences } from "../utils/migrationUtils";
 const legacy = getLegacyPreferences();
 let restorePromise = null;
