@@ -4,8 +4,9 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { STATUS, AVAILABILITY } from "../constants/availability";
 import { fetchAvailability, fetchUserAvailability, saveAvailability } from "../services/availabilityService";
+import { validAvailabilityTimes } from "../utils/availabilityUtils";
 import { getLegacyPreferences } from "../utils/migrationUtils";
-import { entrySignature, findConflicts } from "../utils/conflictUtils";
+import { entriesEqual, findConflicts } from "../utils/conflictUtils";
 import useUserStore from "./useUserStore";
 import useCalendarStore from "./useCalendarStore";
 import useConnectionStore from "./useConnectionStore";
@@ -26,10 +27,6 @@ export const DEFAULT_PREFERENCES = Object.freeze({
 const legacy = getLegacyPreferences();
 
 let loadRequestId = 0;
-
-function entriesEqual(a, b) {
-    return entrySignature(a) === entrySignature(b);
-}
 
 function isDateLoaded(date, range) {
     return Boolean(range && date >= range.startDate && date <= range.endDate);
@@ -297,7 +294,7 @@ const useAvailabilityStore = create(
                     const isPartial = selectedStatus === STATUS.PARTIAL;
                     const isClear = selectedStatus === STATUS.CLEAR;
 
-                    if (isPartial && (!startTime || !endTime || startTime >= endTime)) {
+                    if (!validAvailabilityTimes(selectedStatus, startTime, endTime)) {
                         return state;
                     }
 

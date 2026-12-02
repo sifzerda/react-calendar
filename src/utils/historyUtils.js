@@ -1,5 +1,5 @@
 // src/utils/historyUtils.js
-import { entrySignature } from "./conflictUtils";
+import { entriesEqual } from "./conflictUtils";
 
 export const MAX_HISTORY = 50;
 
@@ -12,7 +12,7 @@ function readValue(source, date) {
 
 function equalValues(a, b) {
   return a.exists === b.exists &&
-    entrySignature(a.value) === entrySignature(b.value);
+    entriesEqual(a.value, b.value);
 }
 
 export function createHistoryAction(before, after, dates) {

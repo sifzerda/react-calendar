@@ -6,3 +6,7 @@ export function isEveryoneAvailable(entries, participantIds) {
     (userId) => entries[userId]?.status === STATUS.AVAILABLE
   );
 }
+
+export function validAvailabilityTimes(status, startTime, endTime) {
+  return status !== STATUS.PARTIAL || Boolean(startTime && endTime && startTime < endTime);
+}

@@ -21,9 +21,17 @@ export const WEEKDAYS = [
   "Sunday",
 ];
 
+function calendarBounds(month) {
+  return { start: startOfWeek(startOfMonth(month), { weekStartsOn: 1 }), end: endOfWeek(endOfMonth(month), { weekStartsOn: 1 }) };
+}
+
+export function getCalendarRange(month) {
+  const { start, end } = calendarBounds(month);
+  return { startDate: format(start, "yyyy-MM-dd"), endDate: format(end, "yyyy-MM-dd") };
+}
+
 export function getCalendarDays(month) {
-  const start = startOfWeek(startOfMonth(month), { weekStartsOn: 1 });
-  const end = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
+  const { start, end } = calendarBounds(month);
 
   return eachDayOfInterval({ start, end }).map((date) => ({
     date,

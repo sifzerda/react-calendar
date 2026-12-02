@@ -4,8 +4,9 @@ import useAvailabilityStore from "./useAvailabilityStore";
 import useCalendarStore from "./useCalendarStore";
 import useUserStore from "./useUserStore";
 import { fetchUserAvailability } from "../services/availabilityService";
+import { validAvailabilityTimes } from "../utils/availabilityUtils";
 import { STATUS } from "../constants/availability";
-import { entrySignature } from "../utils/conflictUtils";
+import { entriesEqual } from "../utils/conflictUtils";
 import { normaliseDates, getEffectiveEntry, OVERWRITE, MAX_SELECTION_DAYS } from "../utils/selectionUtils";
 let previewRequestId = 0;
 const useSelectionStore = create((set, get) => ({
@@ -78,7 +79,7 @@ const useSelectionStore = create((set, get) => ({
     const { selectedStatus, startTime, endTime, editRevision } = state;
     const isPartial = selectedStatus === STATUS.PARTIAL;
     const isClear = selectedStatus === STATUS.CLEAR;
-    if (isPartial && (!startTime || !endTime || startTime >= endTime)) {
+    if (!validAvailabilityTimes(selectedStatus, startTime, endTime)) {
       set({ previewError: "Enter a valid availability time range." });
       return;
     }
@@ -127,7 +128,7 @@ const useSelectionStore = create((set, get) => ({
           skipped++;
           continue;
         }
-        if (entrySignature(existing) === entrySignature(entry)) {
+        if (entriesEqual(existing, entry)) {
           unchanged++;
           continue;
         }
@@ -187,7 +188,7 @@ const useSelectionStore = create((set, get) => ({
       const remote = await fetchUserAvailability(preview.userId, preview.dates);
       if (requestId !== previewRequestId) return false;
       const changed = preview.dates.some((date) =>
-        entrySignature(remote[date]) !== entrySignature(preview.confirmed[date])
+        !entriesEqual(remote[date], preview.confirmed[date])
       );
       if (changed) {
         await get().preparePreview(preview.dates);

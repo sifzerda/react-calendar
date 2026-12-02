@@ -1,12 +1,11 @@
 // src/utils/conflictUtils.js
-export function entrySignature(entry) {
-  if (!entry) return null;
+export function entriesEqual(a, b) {
+  if (a === b) return true;
+  if (!a || !b) return !a && !b;
 
-  return JSON.stringify([
-    entry.status,
-    entry.startTime ?? null,
-    entry.endTime ?? null,
-  ]);
+  return a.status === b.status &&
+    (a.startTime ?? null) === (b.startTime ?? null) &&
+    (a.endTime ?? null) === (b.endTime ?? null);
 }
 
 export function findConflicts(drafts, baselines, confirmed) {
@@ -18,11 +17,7 @@ export function findConflicts(drafts, baselines, confirmed) {
     const baseline = baselines[date];
     const current = confirmed[date] ?? null;
 
-    const original = entrySignature(baseline);
-    const remote = entrySignature(current);
-    const local = entrySignature(draft);
-
-    if (original !== remote && local !== remote) {
+    if (!entriesEqual(baseline, current) && !entriesEqual(draft, current)) {
       conflicts[date] = {
         original: baseline,
         remote: current,

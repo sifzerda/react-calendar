@@ -7,7 +7,7 @@ import useUserStore from "../store/useUserStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useSelectionStore from "../store/useSelectionStore";
 import useOnlineStatus from "../hooks/useOnlineStatus";
-import { STATUS } from "../constants/availability";
+import { validAvailabilityTimes } from "../utils/availabilityUtils";
 import { getDateRange, MAX_SELECTION_DAYS } from "../utils/selectionUtils";
 const inputClass = "rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm";
 export default function DateRangeSelector() {
@@ -34,8 +34,7 @@ export default function DateRangeSelector() {
   const end = parseISO(endDate);
   const validDates = isValid(start) && isValid(end) && start <= end;
   const count = validDates ? differenceInCalendarDays(end, start) + 1 : 0;
-  const validTimes = status !== STATUS.PARTIAL ||
-    Boolean(startTime && endTime && startTime < endTime);
+  const validTimes = validAvailabilityTimes(status, startTime, endTime);
   const canApply = Boolean(
     online && isEditing && userId && name.trim() &&
     !saving && !loading && !previewLoading &&

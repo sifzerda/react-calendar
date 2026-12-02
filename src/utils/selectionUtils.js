@@ -1,6 +1,14 @@
 // src/utils/selectionUtils.js
 import { eachDayOfInterval, differenceInCalendarDays, format, parseISO, isValid } from "date-fns";
 
+import { validAvailabilityTimes } from "./availabilityUtils";
+
+export function canEditDates({ online, isEditing, userId, name, saving, loading, previewLoading, loadedRange, range, status, startTime, endTime }) {
+  return Boolean(online && isEditing && userId && name.trim() && !saving && !loading && !previewLoading &&
+    loadedRange?.startDate === range.startDate && loadedRange?.endDate === range.endDate &&
+    validAvailabilityTimes(status, startTime, endTime));
+}
+
 export const MAX_SELECTION_DAYS = 366;
 
 export const OVERWRITE = Object.freeze({

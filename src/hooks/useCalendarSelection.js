@@ -4,9 +4,8 @@ import useCalendarStore from "../store/useCalendarStore";
 import useUserStore from "../store/useUserStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useSelectionStore from "../store/useSelectionStore";
-import { STATUS } from "../constants/availability";
-import { getDateRange } from "../utils/selectionUtils";
-import { getCalendarDays } from "../utils/calendarUtils";
+import { getDateRange, canEditDates } from "../utils/selectionUtils";
+import { getCalendarRange } from "../utils/calendarUtils";
 
 const TAP_THRESHOLD = 10;
 
@@ -17,20 +16,8 @@ function canApplyAvailability() {
   const { selectedStatus, startTime, endTime, saving, loading, loadedRange } = useAvailabilityStore.getState();
   const { previewLoading } = useSelectionStore.getState();
 
-  if (!navigator.onLine || !isEditing || saving || loading || !loadedRange) return false;
-  if (!userId || !name.trim() || previewLoading) return false;
-
-  const days = getCalendarDays(currentMonth);
-
-  if (loadedRange.startDate !== days[0].id || loadedRange.endDate !== days[days.length - 1].id) {
-    return false;
-  }
-
-  if (selectedStatus === STATUS.PARTIAL) {
-    return Boolean(startTime && endTime && startTime < endTime);
-  }
-
-  return true;
+  return canEditDates({ online: navigator.onLine, isEditing, userId, name, saving, loading, previewLoading,
+    loadedRange, range: getCalendarRange(currentMonth), status: selectedStatus, startTime, endTime });
 }
 
 function getDateFromElement(element, container) {

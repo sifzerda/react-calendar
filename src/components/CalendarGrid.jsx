@@ -8,7 +8,7 @@ import useSelectionStore from "../store/useSelectionStore";
 import useCalendarSelection from "../hooks/useCalendarSelection";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import { getCalendarDays, WEEKDAYS } from "../utils/calendarUtils";
-import { STATUS } from "../constants/availability";
+import { canEditDates } from "../utils/selectionUtils";
 
 export default function CalendarGrid() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
@@ -32,14 +32,8 @@ export default function CalendarGrid() {
   const days = useMemo(() => getCalendarDays(currentMonth), [currentMonth]);
   const selectionHandlers = useCalendarSelection();
 
-  const rangeReady = loadedRange?.startDate === days[0].id &&
-    loadedRange?.endDate === days[days.length - 1].id;
-
-  const canApply = Boolean(
-    online && isEditing && userId && name.trim() &&
-    !saving && !loading && !previewLoading && rangeReady &&
-    (status !== STATUS.PARTIAL || (startTime && endTime && startTime < endTime))
-  );
+  const canApply = canEditDates({ online, isEditing, userId, name, saving, loading, previewLoading, loadedRange,
+    range: { startDate: days[0].id, endDate: days[days.length - 1].id }, status, startTime, endTime });
 
   const touchClass = canApply
     ? touchMode === "drag" ? "touch-none select-none" : "touch-pan-y select-none"
