@@ -13,20 +13,19 @@ export default function PartialAvailability() {
   const saving = useAvailabilityStore((s) => s.saving);
   if (status !== STATUS.PARTIAL) return null;
   const invalid = !validAvailabilityTimes(status, startTime, endTime);
-  const inputClass = "rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm";
   return (
-    <div className="rounded-lg border border-app-border bg-accent-soft p-3">
+    <div className="calendar-accent-panel p-3">
       <div className="flex flex-wrap items-end gap-3">
         {[
           { label: "Available from", value: startTime, update: setStartTime },
           { label: "Available until", value: endTime, update: setEndTime },
         ].map(({ label, value, update }) => (
-          <label key={label} className="flex flex-col gap-1 text-sm">
+          <label key={label} className="calendar-field-label">
             {label}
             <input type="time" value={value} disabled={saving} onChange={(e) => {
               cancelPreview();
               update(e.target.value);
-            }} className={inputClass} />
+            }} className="calendar-field" />
           </label>
         ))}
       </div>

@@ -9,7 +9,6 @@ import useSelectionStore from "../store/useSelectionStore";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import { validAvailabilityTimes } from "../utils/availabilityUtils";
 import { getDateRange, MAX_SELECTION_DAYS } from "../utils/selectionUtils";
-const inputClass = "rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm";
 export default function DateRangeSelector() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
   const isEditing = useCalendarStore((s) => s.isEditing);
@@ -53,7 +52,7 @@ export default function DateRangeSelector() {
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="calendar-field-label">
           Start date
 
           <input
@@ -66,11 +65,11 @@ export default function DateRangeSelector() {
               setStartDate(value);
               if (endDate && endDate < value) setEndDate(value);
             }}
-            className={inputClass}
+            className="calendar-field"
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="calendar-field-label">
           End date
 
           <input
@@ -81,7 +80,7 @@ export default function DateRangeSelector() {
               cancelPreview();
               setEndDate(event.target.value);
             }}
-            className={inputClass}
+            className="calendar-field"
           />
         </label>
 
@@ -89,7 +88,7 @@ export default function DateRangeSelector() {
           type="button"
           disabled={!canApply}
           onClick={handlePreview}
-          className="rounded-lg bg-accent px-4 py-2 text-sm text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+          className="calendar-accent-button px-4 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           Preview {count > 0 ? `(${count} days)` : ""}
         </button>

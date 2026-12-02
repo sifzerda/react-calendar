@@ -22,7 +22,7 @@ export default function EditModeToggle() {
       type="button"
       disabled={!online || authLoading}
       onClick={handleEdit}
-      className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex items-center gap-2 calendar-accent-button px-4 font-medium hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon size={17} className={authLoading ? "animate-spin" : ""} />
 

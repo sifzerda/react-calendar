@@ -2,6 +2,24 @@
 @import "./styles/themes.css";
 @import "./styles/calendar.css";
 
+@layer components {
+  .calendar-field {
+    @apply rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm;
+  }
+
+  .calendar-field-label {
+    @apply flex flex-col gap-1 text-sm;
+  }
+
+  .calendar-accent-button {
+    @apply rounded-lg bg-accent py-2 text-sm text-white;
+  }
+
+  .calendar-accent-panel {
+    @apply rounded-lg border border-app-border bg-accent-soft;
+  }
+}
+
 html {
   min-height: 100%;
   background: var(--app-background);

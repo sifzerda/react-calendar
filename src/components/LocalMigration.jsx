@@ -29,7 +29,7 @@ export default function LocalMigration({ imported, setImported }) {
     setEntries({});
   }
   return (
-    <div className="mx-4 mt-4 rounded-lg border border-app-border bg-accent-soft p-4">
+    <div className="mx-4 mt-4 calendar-accent-panel p-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-accent-text">
         <Database size={18} />
         Previous local availability

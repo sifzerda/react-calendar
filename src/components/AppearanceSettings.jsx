@@ -144,7 +144,7 @@ export default function AppearanceSettings({ onClose }) {
             Reset appearance
           </button>
 
-          <button type="button" onClick={onClose} className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover">
+          <button type="button" onClick={onClose} className="calendar-accent-button px-5 font-medium hover:bg-accent-hover">
             Done
           </button>
         </footer>
