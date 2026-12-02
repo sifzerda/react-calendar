@@ -98,3 +98,23 @@ export async function saveAvailability(userId, drafts) {
     if (error) throw error;
   }
 }
+
+export async function fetchUserAvailability(userId, dates) {
+  const entries = {};
+
+  for (const batch of chunk([...new Set(dates)], BATCH_SIZE)) {
+    const { data, error } = await supabase
+      .from("availability")
+      .select("user_id, date, status, start_time, end_time")
+      .eq("user_id", userId)
+      .in("date", batch);
+
+    if (error) throw error;
+
+    for (const row of data) {
+      entries[row.date] = normaliseEntry(row);
+    }
+  }
+
+  return entries;
+}

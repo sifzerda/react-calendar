@@ -18,6 +18,7 @@ export default function SaveControls({ onSaved, onCancelled }) {
   const savedName = useUserStore((s) => s.savedName);
   const profileReady = useUserStore((s) => s.profileReady);
   const discardNameChanges = useUserStore((s) => s.discardNameChanges);
+  const conflictCount = useAvailabilityStore((s) => Object.keys(s.conflicts).length);
 
   const online = useOnlineStatus();
 
@@ -68,13 +69,23 @@ export default function SaveControls({ onSaved, onCancelled }) {
 
       <button
         type="button"
-        disabled={saving || !online || !name.trim() || !dirty}
+        disabled={
+          saving ||
+          !online ||
+          !name.trim() ||
+          !dirty ||
+          conflictCount > 0
+        }
         onClick={handleSave}
         className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Icon size={17} className={saving ? "animate-spin" : ""} />
 
-        {saving ? "Saving..." : `Save changes${count ? ` (${count})` : ""}`}
+        {saving
+          ? "Saving..."
+          : conflictCount > 0
+            ? "Resolve conflicts"
+            : `Save changes${count ? ` (${count})` : ""}`}
       </button>
     </div>
   );

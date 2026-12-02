@@ -4,13 +4,15 @@ import { memo, useMemo } from "react";
 import AvailabilityEntry from "./AvailabilityEntry";
 import useAvailabilityStore, { EMPTY_ENTRIES } from "../store/useAvailabilityStore";
 import useUserStore from "../store/useUserStore";
+import useCalendarStore from "../store/useCalendarStore";
 
 function CalendarDay({ day, canApply }) {
   const confirmed = useAvailabilityStore((s) => s.entries[day.id] ?? EMPTY_ENTRIES);
   const draft = useAvailabilityStore((s) => s.drafts[day.id]);
-
+  const conflict = useAvailabilityStore((s) => s.conflicts[day.id]);
   const userId = useUserStore((s) => s.userId);
   const name = useUserStore((s) => s.name);
+  const isEditing = useCalendarStore((s) => s.isEditing);
 
   const pending = draft !== undefined;
 
@@ -18,7 +20,7 @@ function CalendarDay({ day, canApply }) {
     if (!userId) return confirmed;
 
     const existing = confirmed[userId];
-    const renamed = existing && name.trim() && existing.name !== name.trim();
+    const renamed = isEditing && existing && name.trim() && existing.name !== name.trim();
 
     if (!pending && !renamed) return confirmed;
 
@@ -33,15 +35,17 @@ function CalendarDay({ day, canApply }) {
     }
 
     return next;
-  }, [confirmed, draft, userId, name, pending]);
+  }, [confirmed, draft, userId, name, pending, isEditing]);
 
   const Element = canApply ? "button" : "div";
 
-  const background = pending
-    ? "bg-blue-50"
-    : day.isCurrentMonth
-      ? "bg-white"
-      : "bg-gray-100";
+  const background = conflict
+    ? "bg-orange-50"
+    : pending
+      ? "bg-blue-50"
+      : day.isCurrentMonth
+        ? "bg-white"
+        : "bg-gray-100";
 
   const interaction = canApply
     ? "cursor-pointer hover:bg-blue-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-blue-600"
@@ -57,21 +61,21 @@ function CalendarDay({ day, canApply }) {
     >
       <span className="flex w-full items-center justify-between">
         <span
-          className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-medium ${
-            day.isToday
-              ? "bg-blue-600 text-white"
-              : day.isCurrentMonth
-                ? "text-gray-900"
-                : "text-gray-400"
-          }`}
+          className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-medium ${day.isToday
+            ? "bg-blue-600 text-white"
+            : day.isCurrentMonth
+              ? "text-gray-900"
+              : "text-gray-400"
+            }`}
         >
           {day.day}
         </span>
 
-        {pending && (
+        {(pending || conflict) && (
           <span
-            title="Unsaved changes"
-            className="h-2 w-2 rounded-full bg-blue-500"
+            title={conflict ? "Conflicting changes" : "Unsaved changes"}
+            className={`h-2 w-2 rounded-full ${conflict ? "bg-orange-500" : "bg-blue-500"
+              }`}
           />
         )}
       </span>

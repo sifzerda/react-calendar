@@ -12,7 +12,7 @@ import CalendarSettings from "./CalendarSettings";
 import ConnectionStatus from "./ConnectionStatus";
 import SaveControls from "./SaveControls";
 import LocalMigration from "./LocalMigration";
-
+import ConflictWarning from "./ConflictWarning";
 import useCalendarSync from "../hooks/useCalendarSync";
 import useUnsavedChanges from "../hooks/useUnsavedChanges";
 
@@ -70,16 +70,17 @@ export default function Calendar() {
     const { getCalendarDays } = await import("../utils/calendarUtils");
     const days = getCalendarDays(useCalendarStore.getState().currentMonth);
 
-    loadEntries(days[0].id, days[days.length - 1].id);
+    await loadEntries(days[0].id, days[days.length - 1].id, {
+      background: true,
+    });
   }
 
   return (
     <section className="rounded-xl border border-gray-300 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4">
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span className={`flex items-center gap-2 rounded-md px-2 py-1 ${
-            isEditing ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"
-          }`}>
+          <span className={`flex items-center gap-2 rounded-md px-2 py-1 ${isEditing ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"
+            }`}>
             <ModeIcon size={15} />
             {isEditing ? "Edit mode" : "View mode"}
           </span>
@@ -137,6 +138,8 @@ export default function Calendar() {
 
       {isEditing && (
         <>
+          <ConflictWarning />
+
           <LocalMigration
             imported={imported}
             setImported={setImported}
