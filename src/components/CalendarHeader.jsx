@@ -1,9 +1,10 @@
 // src/components/CalendarHeader.jsx
+import { memo } from "react";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { format } from "date-fns";
 import useCalendarStore from "../store/useCalendarStore";
 const buttonClass = "flex shrink-0 items-center justify-center rounded-lg border border-app-border p-2 text-app-secondary transition-colors hover:bg-app-hover";
-export default function CalendarHeader() {
+function CalendarHeader() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
   const previousMonth = useCalendarStore((s) => s.previousMonth);
   const nextMonth = useCalendarStore((s) => s.nextMonth);
@@ -34,3 +35,5 @@ export default function CalendarHeader() {
     </header>
   );
 }
+
+export default memo(CalendarHeader);

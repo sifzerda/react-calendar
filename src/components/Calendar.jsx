@@ -19,13 +19,12 @@ import useCalendarStore from "../store/useCalendarStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useUserStore from "../store/useUserStore";
 import { clearLegacyData } from "../utils/migrationUtils";
-import { getCalendarDays } from "../utils/calendarUtils";
+import { getCalendarRange } from "../utils/calendarUtils";
 export default function Calendar() {
   const [imported, setImported] = useState(false);
   const [restoring, setRestoring] = useState(true);
   const isEditing = useCalendarStore((s) => s.isEditing);
-  const name = useUserStore((s) => s.name);
-  const savedName = useUserStore((s) => s.savedName);
+  const displayName = useUserStore((s) => (isEditing ? s.name : s.savedName).trim());
   const restoreIdentity = useUserStore((s) => s.restoreIdentity);
   const authError = useUserStore((s) => s.error);
   const saveError = useAvailabilityStore((s) => s.error);
@@ -35,7 +34,6 @@ export default function Calendar() {
   const resetSelection = useSelectionStore((s) => s.resetSelection);
   const error = authError || saveError || loadError;
   const ModeIcon = isEditing ? Pencil : Eye;
-  const displayName = isEditing ? name : savedName;
 
   useCalendarSync();
   useUnsavedChanges();
@@ -68,11 +66,8 @@ export default function Calendar() {
   }
 
   async function retryLoading() {
-    const days = getCalendarDays(useCalendarStore.getState().currentMonth);
-
-    await loadEntries(days[0].id, days[days.length - 1].id, {
-      background: true,
-    });
+    const { startDate, endDate } = getCalendarRange(useCalendarStore.getState().currentMonth);
+    await loadEntries(startDate, endDate, { background: true });
   }
   return (
     <section className="calendar-shell">
@@ -87,10 +82,10 @@ export default function Calendar() {
             {isEditing ? "Edit mode" : "View mode"}
           </span>
 
-          {displayName.trim() && (
+          {displayName && (
             <span className="flex items-center gap-2 text-app-secondary">
               <UserRound size={16} />
-              {displayName.trim()}
+              {displayName}
             </span>
           )}
 

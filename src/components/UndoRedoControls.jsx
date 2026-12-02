@@ -13,23 +13,18 @@ export default function UndoRedoControls() {
   const cancelPreview = useSelectionStore((s) => s.cancelPreview);
   const disabled = saving || previewLoading;
 
-  function handleUndo() {
+  function handleAction(action) {
     cancelPreview();
-    undo();
-  }
-
-  function handleRedo() {
-    cancelPreview();
-    redo();
+    action();
   }
   return (
     <div className="flex items-center gap-2">
-      <button type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!canUndo || disabled} onClick={handleUndo} className={buttonClass}>
+      <button type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!canUndo || disabled} onClick={() => handleAction(undo)} className={buttonClass}>
         <Undo2 size={17} />
         <span className="hidden sm:inline">Undo</span>
       </button>
 
-      <button type="button" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!canRedo || disabled} onClick={handleRedo} className={buttonClass}>
+      <button type="button" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!canRedo || disabled} onClick={() => handleAction(redo)} className={buttonClass}>
         <Redo2 size={17} />
         <span className="hidden sm:inline">Redo</span>
       </button>

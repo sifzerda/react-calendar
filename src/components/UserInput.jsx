@@ -7,7 +7,7 @@ export default function UserInput() {
   const name = useUserStore((s) => s.name);
   const setName = useUserStore((s) => s.setName);
   const saving = useAvailabilityStore((s) => s.saving);
-const cancelPreview = useSelectionStore((s) => s.cancelPreview);
+  const cancelPreview = useSelectionStore((s) => s.cancelPreview);
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor="user-name" className="text-sm font-medium text-app-secondary">

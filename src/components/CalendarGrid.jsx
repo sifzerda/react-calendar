@@ -1,5 +1,5 @@
 // src/components/CalendarGrid.jsx
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import CalendarDay from "./CalendarDay";
 import useCalendarStore from "../store/useCalendarStore";
 import useUserStore from "../store/useUserStore";
@@ -10,12 +10,12 @@ import useOnlineStatus from "../hooks/useOnlineStatus";
 import { getCalendarDays, WEEKDAYS } from "../utils/calendarUtils";
 import { canEditDates } from "../utils/selectionUtils";
 
-export default function CalendarGrid() {
+function CalendarGrid() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
   const isEditing = useCalendarStore((s) => s.isEditing);
 
   const userId = useUserStore((s) => s.userId);
-  const name = useUserStore((s) => s.name);
+  const name = useUserStore((s) => s.name.trim());
 
   const status = useAvailabilityStore((s) => s.selectedStatus);
   const startTime = useAvailabilityStore((s) => s.startTime);
@@ -41,7 +41,7 @@ export default function CalendarGrid() {
 
   return (
     <div className="min-w-0">
-      {isEditing && !name.trim() && (
+      {isEditing && !name && (
         <div className="border-y border-warning-border bg-warning-soft px-4 py-2 text-sm text-warning">
           Enter your name to begin marking availability.
         </div>
@@ -72,3 +72,5 @@ export default function CalendarGrid() {
     </div>
   );
 }
+
+export default memo(CalendarGrid);
