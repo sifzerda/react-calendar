@@ -20,22 +20,23 @@ export function entriesEqual(a, b) {
     (a.endTime ?? null) === (b.endTime ?? null);
 }
 
+export function findEntryConflict(date, draft, baselines, current) {
+  if (!Object.hasOwn(baselines, date)) return null;
+
+  const baseline = baselines[date];
+  const remote = current ?? null;
+
+  return !entriesEqual(baseline, remote) && !entriesEqual(draft, remote)
+    ? { original: baseline, remote, local: draft }
+    : null;
+}
+
 export function findConflicts(drafts, baselines, confirmed) {
   const conflicts = {};
 
   for (const [date, draft] of Object.entries(drafts)) {
-    if (!Object.hasOwn(baselines, date)) continue;
-
-    const baseline = baselines[date];
-    const current = confirmed[date] ?? null;
-
-    if (!entriesEqual(baseline, current) && !entriesEqual(draft, current)) {
-      conflicts[date] = {
-        original: baseline,
-        remote: current,
-        local: draft,
-      };
-    }
+    const conflict = findEntryConflict(date, draft, baselines, confirmed[date]);
+    if (conflict) conflicts[date] = conflict;
   }
 
   return conflicts;

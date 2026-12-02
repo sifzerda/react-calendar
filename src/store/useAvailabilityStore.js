@@ -5,7 +5,7 @@ import { persist } from "zustand/middleware";
 import { preferenceStorage } from "../utils/preferenceStorage";
 import { STATUS, AVAILABILITY } from "../constants/availability";
 import { fetchAvailability, fetchUserAvailability, saveAvailability } from "../services/availabilityService";
-import { validAvailabilityTimes, entriesEqual, findConflicts } from "../utils/availabilityUtils";
+import { validAvailabilityTimes, entriesEqual, findConflicts, findEntryConflict } from "../utils/availabilityUtils";
 import { getLegacyPreferences } from "../utils/migrationUtils";
 import useUserStore from "./useUserStore";
 import useCalendarStore from "./useCalendarStore";
@@ -84,22 +84,16 @@ function reconcileEntries(previous, incoming) {
 
 function getVisibleConflicts(state, entries, range, userId) {
     const conflicts = { ...state.conflicts };
-    const drafts = {};
-    const confirmed = {};
 
     for (const [date, draft] of Object.entries(state.drafts)) {
         if (!isDateLoaded(date, range)) continue;
 
-        delete conflicts[date];
-
-        drafts[date] = draft;
-        confirmed[date] = entries[date]?.[userId] ?? null;
+        const conflict = findEntryConflict(date, draft, state.baselines, entries[date]?.[userId]);
+        if (conflict) conflicts[date] = conflict;
+        else delete conflicts[date];
     }
 
-    return {
-        ...conflicts,
-        ...findConflicts(drafts, state.baselines, confirmed),
-    };
+    return conflicts;
 }
 
 function stageWithHistory(state, changes, userId, confirmed = {}) {
@@ -146,13 +140,12 @@ function stageWithHistory(state, changes, userId, confirmed = {}) {
   for (const date of dates) {
     if (!Object.hasOwn(confirmed, date)) continue;
 
-    delete nextConflicts[date];
+    const conflict = Object.hasOwn(drafts, date)
+      ? findEntryConflict(date, drafts[date], baselines, confirmed[date])
+      : null;
 
-    Object.assign(nextConflicts, findConflicts(
-      Object.hasOwn(drafts, date) ? { [date]: drafts[date] } : {},
-      baselines,
-      confirmed
-    ));
+    if (conflict) nextConflicts[date] = conflict;
+    else delete nextConflicts[date];
   }
 
   return {
@@ -194,6 +187,15 @@ function restoreHistory(state, direction, userId) {
             : state.redoStack.slice(0, -1),
         editRevision: state.editRevision + 1,
     };
+}
+
+function applyHistory(set, get, direction) {
+    const { userId } = useUserStore.getState();
+    const { isEditing } = useCalendarStore.getState();
+
+    if (!isEditing || !userId || get().saving) return;
+
+    set((state) => restoreHistory(state, direction, userId));
 }
 
 /* -------------------- STORE -------------------- */
@@ -239,9 +241,7 @@ const useAvailabilityStore = create(
             /* -------------------- LOAD ENTRIES -------------------- */
 
             loadEntries: async (startDate, endDate, options = {}) => {
-                if (!navigator.onLine) return false;
-
-                if (get().saving) return false;
+                if (!navigator.onLine || get().saving) return false;
 
                 const requestId = ++loadRequestId;
                 const background = options.background && sameRange(get().loadedRange, startDate, endDate);
@@ -318,7 +318,7 @@ const useAvailabilityStore = create(
 
                     const changes = {};
 
-                    for (const date of new Set(dates)) {
+                    for (const date of dates) {
                         changes[date] = entry;
                     }
 
@@ -515,23 +515,8 @@ const useAvailabilityStore = create(
             },
 
             /* -------------------- UNDO / REDO -------------------- */
-            undo: () => {
-                const { userId } = useUserStore.getState();
-                const { isEditing } = useCalendarStore.getState();
-
-                if (!isEditing || !userId || get().saving) return;
-
-                set((state) => restoreHistory(state, "undo", userId));
-            },
-
-            redo: () => {
-                const { userId } = useUserStore.getState();
-                const { isEditing } = useCalendarStore.getState();
-
-                if (!isEditing || !userId || get().saving) return;
-
-                set((state) => restoreHistory(state, "redo", userId));
-            },
+            undo: () => applyHistory(set, get, "undo"),
+            redo: () => applyHistory(set, get, "redo"),
         }),
         {
             name: "availability-preferences-v2",
