@@ -4,10 +4,13 @@ import { subscribeToCalendar } from "../services/realtimeService";
 import { debounce } from "../utils/debounce";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useConnectionStore, { CONNECTION } from "../store/useConnectionStore";
+import { eachDayOfInterval, format, parseISO } from "date-fns";
+
 const REFRESH_DELAY = 300;
 const MAX_REFRESH_WAIT = 1500;
 const FOCUS_THROTTLE = 5000;
 const MAX_RECONNECT_DELAY = 30000;
+
 export default function useRealtimeAvailability(startDate, endDate, online) {
     useEffect(() => {
         const { setStatus } = useConnectionStore.getState();
@@ -16,6 +19,12 @@ export default function useRealtimeAvailability(startDate, endDate, online) {
             return;
         }
         if (!startDate || !endDate) return;
+
+        const dates = eachDayOfInterval({
+            start: parseISO(startDate),
+            end: parseISO(endDate),
+        }).map((date) => format(date, "yyyy-MM-dd"));
+
         let active = true;
         let unsubscribe = null;
         let reconnectTimeout = null;

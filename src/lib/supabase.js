@@ -12,3 +12,4 @@ export const supabase = createClient(url, key, {
     detectSessionInUrl: false,
   },
 });
+
