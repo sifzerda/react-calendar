@@ -33,13 +33,13 @@ export function subscribeToCalendar({ dates, onChange, onStatus }) {
     schema: "public",
     table: "profiles",
   }, () => {
-    void useParticipantStore.getState().loadParticipants();
+    void useParticipantStore.getState().loadParticipants(true);
     onChange();
   });
 
   channel.subscribe((status, error) => {
     if (status === "SUBSCRIBED") {
-      void useParticipantStore.getState().loadParticipants();
+      void useParticipantStore.getState().loadParticipants(true);
     }
 
     onStatus(status, error);

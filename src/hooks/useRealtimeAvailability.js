@@ -24,12 +24,29 @@ export default function useRealtimeAvailability(dates, online) {
         let reconnectAttempts = 0;
         let lastFocusRefresh = 0;
         let generation = 0;
+        let refreshing = false;
+        let refreshQueued = false;
 
-        function refresh() {
+        async function refresh() {
             if (!active || !navigator.onLine) return;
-            const store = useAvailabilityStore.getState();
-            if (store.saving) return;
-            void store.loadEntries(startDate, endDate, { background: true });
+            if (refreshing) {
+                refreshQueued = true;
+                return;
+            }
+
+            if (useAvailabilityStore.getState().saving) return;
+
+            refreshing = true;
+            try {
+                do {
+                    refreshQueued = false;
+                    const store = useAvailabilityStore.getState();
+                    if (!active || !navigator.onLine || store.saving) break;
+                    await store.loadEntries(startDate, endDate, { background: true });
+                } while (refreshQueued);
+            } finally {
+                refreshing = false;
+            }
         }
         const scheduleRefresh = debounce(refresh, REFRESH_DELAY, MAX_REFRESH_WAIT);
 

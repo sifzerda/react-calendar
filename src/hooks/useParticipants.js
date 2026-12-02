@@ -9,8 +9,12 @@ export default function useParticipants() {
   useEffect(() => {
     if (!online) return;
 
+    let lastRefresh = 0;
+
     function refresh() {
-      if (document.visibilityState !== "hidden") {
+      const now = Date.now();
+      if (document.visibilityState !== "hidden" && now - lastRefresh >= 5000) {
+        lastRefresh = now;
         void loadParticipants();
       }
     }
