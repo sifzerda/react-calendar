@@ -6,6 +6,7 @@ import { getSession, ensureAuthenticated } from "../services/authService";
 import { getProfile, saveProfile } from "../services/profileService";
 import { getLegacyPreferences } from "../utils/migrationUtils";
 const legacy = getLegacyPreferences();
+let restorePromise = null;
 
 async function loadIdentity(userId, get, set) {
   const profile = await getProfile(userId);
@@ -28,14 +29,20 @@ const useUserStore = create(
 
       setName: (name) => set({ name: name.slice(0, 40) }),
 
-      restoreIdentity: async () => {
-        try {
-          const session = await getSession();
-          if (!session?.user) return;
-          await loadIdentity(session.user.id, get, set);
-        } catch (error) {
-          set({ error: error.message });
+      restoreIdentity: () => {
+        if (!restorePromise) {
+          restorePromise = Promise.resolve().then(async () => {
+            try {
+              const session = await getSession();
+              if (session?.user) await loadIdentity(session.user.id, get, set);
+            } catch (error) {
+              set({ error: error.message || "Unable to restore identity." });
+            }
+          }).finally(() => {
+            restorePromise = null;
+          });
         }
+        return restorePromise;
       },
 
       authenticate: async () => {

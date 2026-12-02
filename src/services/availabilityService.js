@@ -5,14 +5,10 @@ import { supabase } from "../lib/supabase";
 const PAGE_SIZE = 500;
 const BATCH_SIZE = 200;
 
-function chunk(items, size) {
-  const chunks = [];
-
+function* chunk(items, size) {
   for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size));
+    yield items.slice(i, i + size);
   }
-
-  return chunks;
 }
 
 function normaliseEntry(row) {
