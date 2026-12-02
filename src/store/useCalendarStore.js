@@ -5,6 +5,10 @@ import { addMonths, startOfMonth } from "date-fns";
 
 const useCalendarStore = create((set) => ({
   currentMonth: startOfMonth(new Date()),
+  isEditing: false,
+
+  startEditing: () => set({ isEditing: true }),
+  stopEditing: () => set({ isEditing: false }),
 
   previousMonth: () =>
     set((state) => ({

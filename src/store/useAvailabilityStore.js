@@ -215,7 +215,6 @@ const useAvailabilityStore = create(
             error: null,
             loadError: null,
             loadedRange: null,
-            revision: 0,
 
             /* -------------------- PREFERENCES -------------------- */
 
@@ -483,16 +482,12 @@ const useAvailabilityStore = create(
                             undoStack: [],
                             redoStack: [],
                             editRevision: state.editRevision + 1,
-                            revision: state.revision + 1,
                         };
                     });
 
                     return true;
                 } catch (error) {
-                    set((state) => ({
-                        error: error.message,
-                        revision: state.revision + 1,
-                    }));
+                    set({ error: error.message });
 
                     return false;
                 } finally {

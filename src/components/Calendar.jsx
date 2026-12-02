@@ -98,7 +98,7 @@ export default function Calendar() {
   /* -------------------- RENDER -------------------- */
 
   return (
-    <section className="rounded-xl border border-gray-300 bg-white shadow-sm">
+    <section className="calendar-shell">
 
       {/* CALENDAR TOOLBAR */}
 
