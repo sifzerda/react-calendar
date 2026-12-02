@@ -1,0 +1,52 @@
+// src/components/PartialAvailability.jsx
+
+import useAvailabilityStore from "../store/useAvailabilityStore";
+import { STATUS } from "../constants/availability";
+
+export default function PartialAvailability() {
+  const status = useAvailabilityStore((s) => s.selectedStatus);
+  const startTime = useAvailabilityStore((s) => s.startTime);
+  const endTime = useAvailabilityStore((s) => s.endTime);
+  const setStartTime = useAvailabilityStore((s) => s.setStartTime);
+  const setEndTime = useAvailabilityStore((s) => s.setEndTime);
+
+  if (status !== STATUS.PARTIAL) return null;
+
+  const invalid = !startTime || !endTime || startTime >= endTime;
+
+  const inputClass = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm";
+
+  return (
+    <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm">
+          Available from
+
+          <input
+            type="time"
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm">
+          Available until
+
+          <input
+            type="time"
+            value={endTime}
+            onChange={(e) => setEndTime(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+      </div>
+
+      {invalid && (
+        <p role="alert" className="mt-2 text-sm text-red-600">
+          End time must be later than start time.
+        </p>
+      )}
+    </div>
+  );
+}
