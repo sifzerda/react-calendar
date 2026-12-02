@@ -19,15 +19,15 @@ export default function TouchSelectionToggle() {
       </p>
 
       <div className="flex gap-1 rounded-lg border border-app-border bg-app-surface-alt p-1">
-        <button type="button" disabled={disabled} aria-pressed={touchMode === "tap"} onClick={() => setTouchMode("tap")} className={buttonClass("tap")}>
-          <Hand size={15} />
-          Tap
-        </button>
-
-        <button type="button" disabled={disabled} aria-pressed={touchMode === "drag"} onClick={() => setTouchMode("drag")} className={buttonClass("drag")}>
-          <MousePointer2 size={15} />
-          Drag
-        </button>
+        {[
+          { mode: "tap", label: "Tap", icon: Hand },
+          { mode: "drag", label: "Drag", icon: MousePointer2 },
+        ].map(({ mode, label, icon: Icon }) => (
+          <button key={mode} type="button" disabled={disabled} aria-pressed={touchMode === mode} onClick={() => setTouchMode(mode)} className={buttonClass(mode)}>
+            <Icon size={15} />
+            {label}
+          </button>
+        ))}
       </div>
 
       <p className="mt-2 text-xs text-app-muted">

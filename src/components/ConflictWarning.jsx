@@ -56,15 +56,15 @@ export default function ConflictWarning() {
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs text-app-muted">Your change</span>
-                  <EntrySummary entry={conflict.local} />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs text-app-muted">Saved version</span>
-                  <EntrySummary entry={conflict.remote} />
-                </div>
+                {[
+                  { label: "Your change", entry: conflict.local },
+                  { label: "Saved version", entry: conflict.remote },
+                ].map(({ label, entry }) => (
+                  <div key={label} className="flex flex-col gap-1">
+                    <span className="text-xs text-app-muted">{label}</span>
+                    <EntrySummary entry={entry} />
+                  </div>
+                ))}
 
                 <div className="ml-auto flex flex-wrap gap-2">
                   <button

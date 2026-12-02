@@ -17,35 +17,18 @@ export default function PartialAvailability() {
   return (
     <div className="rounded-lg border border-app-border bg-accent-soft p-3">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm">
-          Available from
-
-          <input
-            type="time"
-            value={startTime}
-            disabled={saving}
-            onChange={(e) => {
+        {[
+          { label: "Available from", value: startTime, update: setStartTime },
+          { label: "Available until", value: endTime, update: setEndTime },
+        ].map(({ label, value, update }) => (
+          <label key={label} className="flex flex-col gap-1 text-sm">
+            {label}
+            <input type="time" value={value} disabled={saving} onChange={(e) => {
               cancelPreview();
-              setStartTime(e.target.value);
-            }}
-            className={inputClass}
-          />
-        </label>
-
-        <label className="flex flex-col gap-1 text-sm">
-          Available until
-
-          <input
-            type="time"
-            value={endTime}
-            disabled={saving}
-            onChange={(e) => {
-              cancelPreview();
-              setEndTime(e.target.value);
-            }}
-            className={inputClass}
-          />
-        </label>
+              update(e.target.value);
+            }} className={inputClass} />
+          </label>
+        ))}
       </div>
 
       {invalid && (
