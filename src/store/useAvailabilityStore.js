@@ -9,6 +9,11 @@ import { entrySignature, findConflicts } from "../utils/conflictUtils";
 import useUserStore from "./useUserStore";
 import useCalendarStore from "./useCalendarStore";
 import useConnectionStore from "./useConnectionStore";
+import {
+    createHistoryAction,
+    restoreHistoryAction,
+    appendHistory,
+} from "../utils/historyUtils";
 
 export const EMPTY_ENTRIES = Object.freeze({});
 
@@ -89,40 +94,97 @@ function getVisibleConflicts(state, entries, range, userId) {
     };
 }
 
-/* -------------------- DRAFT CREATION -------------------- */
+function stageWithHistory(state, changes, userId, confirmed = {}) {
+  const dates = Object.keys(changes);
+  const drafts = { ...state.drafts };
+  const baselines = { ...state.baselines };
+  const conflicts = { ...state.conflicts };
 
-function stageEntries(state, changes, userId) {
-    const drafts = { ...state.drafts };
-    const baselines = { ...state.baselines };
+  for (const date of dates) {
+    const entry = changes[date];
+    const hasSnapshot = Object.hasOwn(confirmed, date);
+    const loaded = isDateLoaded(date, state.loadedRange);
+
+    const existing = hasSnapshot
+      ? confirmed[date]
+      : state.entries[date]?.[userId] ?? null;
+
+    if (!Object.hasOwn(drafts, date) && (loaded || hasSnapshot)) {
+      baselines[date] = existing;
+    }
+
+    if ((loaded || hasSnapshot) && entriesEqual(existing, entry)) {
+      delete drafts[date];
+      delete baselines[date];
+      delete conflicts[date];
+      continue;
+    }
+
+    drafts[date] = entry;
+  }
+
+  const next = { drafts, baselines, conflicts };
+  const action = createHistoryAction(state, next, dates);
+
+  if (!action) return state;
+
+  const nextConflicts = getVisibleConflicts(
+    { ...state, ...next },
+    state.entries,
+    state.loadedRange,
+    userId
+  );
+
+  for (const date of dates) {
+    if (!Object.hasOwn(confirmed, date)) continue;
+
+    delete nextConflicts[date];
+
+    Object.assign(nextConflicts, findConflicts(
+      Object.hasOwn(drafts, date) ? { [date]: drafts[date] } : {},
+      baselines,
+      confirmed
+    ));
+  }
+
+  return {
+    ...next,
+    conflicts: nextConflicts,
+    undoStack: appendHistory(state.undoStack, action),
+    redoStack: [],
+    editRevision: state.editRevision + 1,
+  };
+}
+function restoreHistory(state, direction, userId) {
+    const undoing = direction === "undo";
+    const source = undoing ? state.undoStack : state.redoStack;
+
+    if (!source.length) return state;
+
+    const action = source[source.length - 1];
+    const restored = restoreHistoryAction(state, action, direction);
+
     const conflicts = { ...state.conflicts };
 
-    for (const [date, entry] of Object.entries(changes)) {
-        const loaded = isDateLoaded(date, state.loadedRange);
-        const existing = state.entries[date]?.[userId] ?? null;
-
-        if (!Object.hasOwn(drafts, date)) {
-            if (loaded) baselines[date] = existing;
-        }
-
-        if (loaded && entriesEqual(existing, entry)) {
-            delete drafts[date];
-            delete baselines[date];
-            delete conflicts[date];
-            continue;
-        }
-
-        drafts[date] = entry;
+    for (const date of Object.keys(action)) {
+        delete conflicts[date];
     }
 
     return {
-        drafts,
-        baselines,
+        ...restored,
         conflicts: getVisibleConflicts(
-            { drafts, baselines, conflicts },
+            { ...state, ...restored, conflicts },
             state.entries,
             state.loadedRange,
             userId
         ),
+        undoStack: undoing
+            ? state.undoStack.slice(0, -1)
+            : appendHistory(state.undoStack, action),
+        redoStack: undoing
+            ? appendHistory(state.redoStack, action)
+            : state.redoStack.slice(0, -1),
+        editRevision: state.editRevision + 1,
     };
 }
 
@@ -135,6 +197,9 @@ const useAvailabilityStore = create(
             drafts: {},
             baselines: {},
             conflicts: {},
+            undoStack: [],
+            redoStack: [],
+            editRevision: 0,
 
             selectedStatus: Object.hasOwn(AVAILABILITY, legacy.selectedStatus)
                 ? legacy.selectedStatus
@@ -161,11 +226,8 @@ const useAvailabilityStore = create(
             },
 
             setStartTime: (startTime) => set({ startTime }),
-
             setEndTime: (endTime) => set({ endTime }),
-
             resetPreferences: () => set(DEFAULT_PREFERENCES),
-
             clearError: () => set({ error: null }),
 
             /* -------------------- LOAD ENTRIES -------------------- */
@@ -254,7 +316,7 @@ const useAvailabilityStore = create(
                         changes[date] = entry;
                     }
 
-                    return stageEntries(state, changes, user.userId);
+                    return stageWithHistory(state, changes, user.userId);
                 });
             },
 
@@ -278,7 +340,7 @@ const useAvailabilityStore = create(
                         }
                     }
 
-                    return stageEntries(state, changes, userId);
+                    return stageWithHistory(state, changes, userId);
                 });
 
                 return true;
@@ -309,7 +371,7 @@ const useAvailabilityStore = create(
 
                     delete conflicts[date];
 
-                    return { drafts, baselines, conflicts, error: null };
+                    return { drafts, baselines, conflicts, undoStack: [], redoStack: [], editRevision: state.editRevision + 1, error: null };
                 });
             },
 
@@ -318,12 +380,15 @@ const useAvailabilityStore = create(
             discardDrafts: () => {
                 if (get().saving) return;
 
-                set({
+                set((state) => ({
                     drafts: {},
                     baselines: {},
                     conflicts: {},
+                    undoStack: [],
+                    redoStack: [],
                     error: null,
-                });
+                    editRevision: state.editRevision + 1,
+                }));
             },
 
             /* -------------------- SAVE CHANGES -------------------- */
@@ -415,6 +480,9 @@ const useAvailabilityStore = create(
                             drafts: {},
                             baselines: {},
                             conflicts: {},
+                            undoStack: [],
+                            redoStack: [],
+                            editRevision: state.editRevision + 1,
                             revision: state.revision + 1,
                         };
                     });
@@ -430,6 +498,47 @@ const useAvailabilityStore = create(
                 } finally {
                     set({ saving: false });
                 }
+            },
+
+            /* -------------------- Add bulk availability staging -------------------- */
+
+            applyBulkChanges: (preview) => {
+                const identity = useUserStore.getState();
+                const { isEditing } = useCalendarStore.getState();
+                const state = get();
+
+                if (!isEditing || state.saving || !navigator.onLine) return false;
+                if (!identity.userId || !identity.name.trim()) return false;
+                if (preview.userId !== identity.userId) return false;
+                if (preview.editRevision !== state.editRevision) return false;
+
+                set((current) => stageWithHistory(
+                    current,
+                    preview.changes,
+                    identity.userId,
+                    preview.confirmed
+                ));
+
+                return true;
+            },
+
+            /* -------------------- UNDO / REDO -------------------- */
+            undo: () => {
+                const { userId } = useUserStore.getState();
+                const { isEditing } = useCalendarStore.getState();
+
+                if (!isEditing || !userId || get().saving) return;
+
+                set((state) => restoreHistory(state, "undo", userId));
+            },
+
+            redo: () => {
+                const { userId } = useUserStore.getState();
+                const { isEditing } = useCalendarStore.getState();
+
+                if (!isEditing || !userId || get().saving) return;
+
+                set((state) => restoreHistory(state, "redo", userId));
             },
         }),
         {

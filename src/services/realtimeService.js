@@ -1,5 +1,6 @@
 // src/services/realtimeService.js
 import { supabase } from "../lib/supabase";
+import useParticipantStore from "../store/useParticipantStore";
 
 let channelSequence = 0;
 
@@ -35,9 +36,16 @@ export function subscribeToCalendar({ dates, onChange, onStatus }) {
     event: "*",
     schema: "public",
     table: "profiles",
-  }, () => onChange());
+  }, () => {
+    void useParticipantStore.getState().loadParticipants();
+    onChange();
+  });
 
   channel.subscribe((status, error) => {
+    if (status === "SUBSCRIBED") {
+      void useParticipantStore.getState().loadParticipants();
+    }
+
     onStatus(status, error);
   });
 

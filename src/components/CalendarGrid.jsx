@@ -9,11 +9,12 @@ import useCalendarSelection from "../hooks/useCalendarSelection";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import { getCalendarDays, WEEKDAYS } from "../utils/calendarUtils";
 import { STATUS } from "../constants/availability";
+import useSelectionStore from "../store/useSelectionStore";
 
 export default function CalendarGrid() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
   const isEditing = useCalendarStore((s) => s.isEditing);
-
+  const previewLoading = useSelectionStore((s) => s.previewLoading);
   const userId = useUserStore((s) => s.userId);
   const name = useUserStore((s) => s.name);
 
@@ -34,7 +35,7 @@ export default function CalendarGrid() {
 
   const canApply = Boolean(
     online && isEditing && userId && name.trim() &&
-    !saving && !loading && rangeReady &&
+    !saving && !loading && !previewLoading && rangeReady &&
     (status !== STATUS.PARTIAL || (startTime && endTime && startTime < endTime))
   );
 
@@ -53,11 +54,10 @@ export default function CalendarGrid() {
       )}
 
       <div
-        {...(canApply ? selectionHandlers : {})}
+        {...selectionHandlers}
         aria-busy={loading}
-        className={`grid grid-cols-7 items-stretch gap-px border-t border-gray-300 bg-gray-300 ${
-          canApply ? "touch-none select-none" : "touch-auto"
-        } ${loading ? "opacity-60" : ""}`}
+        className={`grid grid-cols-7 items-stretch gap-px border-t border-gray-300 bg-gray-300 ${canApply ? "touch-none select-none" : "touch-auto"
+          } ${loading ? "opacity-60" : ""}`}
       >
         {WEEKDAYS.map((weekday) => (
           <div key={weekday} className="bg-gray-50 px-1 py-3 text-center text-xs font-semibold text-gray-600 sm:text-sm">

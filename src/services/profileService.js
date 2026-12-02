@@ -40,3 +40,24 @@ export async function saveProfile(userId, name) {
 
   return data;
 }
+
+export async function fetchParticipantIds() {
+  const ids = [];
+  const PAGE_SIZE = 500;
+
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id")
+      .order("id")
+      .range(offset, offset + PAGE_SIZE - 1);
+
+    if (error) throw error;
+
+    ids.push(...data.map((profile) => profile.id));
+
+    if (data.length < PAGE_SIZE) break;
+  }
+
+  return ids;
+}

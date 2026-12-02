@@ -3,11 +3,13 @@
 import { UserRound } from "lucide-react";
 import useUserStore from "../store/useUserStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
+import useSelectionStore from "../store/useSelectionStore";
 
 export default function UserInput() {
   const name = useUserStore((s) => s.name);
   const setName = useUserStore((s) => s.setName);
   const saving = useAvailabilityStore((s) => s.saving);
+const cancelPreview = useSelectionStore((s) => s.cancelPreview);
 
   return (
     <div className="flex flex-col gap-2">
@@ -25,7 +27,10 @@ export default function UserInput() {
           maxLength={40}
           disabled={saving}
           placeholder="Enter your unique name"
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            cancelPreview();
+            setName(e.target.value);
+          }}
           autoComplete="nickname"
           className="min-w-0 w-full bg-transparent py-3 text-sm outline-none disabled:opacity-50"
         />

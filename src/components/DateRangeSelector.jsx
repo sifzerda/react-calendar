@@ -1,126 +1,121 @@
 // src/components/DateRangeSelector.jsx
-
 import { useState } from "react";
-import { CalendarRange, ChevronDown } from "lucide-react";
-import { eachDayOfInterval, format, parseISO, isValid, differenceInCalendarDays } from "date-fns";
+import { CalendarRange } from "lucide-react";
+import { format, startOfMonth, endOfMonth, differenceInCalendarDays, parseISO, isValid } from "date-fns";
+import useCalendarStore from "../store/useCalendarStore";
 import useUserStore from "../store/useUserStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
-import { STATUS } from "../constants/availability";
+import useSelectionStore from "../store/useSelectionStore";
 import useOnlineStatus from "../hooks/useOnlineStatus";
+import { STATUS } from "../constants/availability";
+import { getDateRange, MAX_SELECTION_DAYS } from "../utils/selectionUtils";
 
-const MAX_RANGE_DAYS = 366;
+const inputClass = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm";
 
 export default function DateRangeSelector() {
-    const [expanded, setExpanded] = useState(false);
-    const [startDate, setStartDate] = useState("");
-    const [endDate, setEndDate] = useState("");
+  const currentMonth = useCalendarStore((s) => s.currentMonth);
+  const isEditing = useCalendarStore((s) => s.isEditing);
 
-    const name = useUserStore((s) => s.name);
-    const userId = useUserStore((s) => s.userId);
+  const [startDate, setStartDate] = useState(() =>
+    format(startOfMonth(currentMonth), "yyyy-MM-dd")
+  );
 
-    const status = useAvailabilityStore((s) => s.selectedStatus);
-    const startTime = useAvailabilityStore((s) => s.startTime);
-    const endTime = useAvailabilityStore((s) => s.endTime);
-    const applyAvailability = useAvailabilityStore((s) => s.applyAvailability);
-    const online = useOnlineStatus();
-    const saving = useAvailabilityStore((s) => s.saving);
-    const loading = useAvailabilityStore((s) => s.loading);
+  const [endDate, setEndDate] = useState(() =>
+    format(endOfMonth(currentMonth), "yyyy-MM-dd")
+  );
 
-    const start = parseISO(startDate);
-    const end = parseISO(endDate);
+  const userId = useUserStore((s) => s.userId);
+  const name = useUserStore((s) => s.name);
 
-    const validDates = isValid(start) && isValid(end) && start <= end;
-    const totalDays = validDates ? differenceInCalendarDays(end, start) + 1 : 0;
+  const status = useAvailabilityStore((s) => s.selectedStatus);
+  const startTime = useAvailabilityStore((s) => s.startTime);
+  const endTime = useAvailabilityStore((s) => s.endTime);
+  const saving = useAvailabilityStore((s) => s.saving);
+  const loading = useAvailabilityStore((s) => s.loading);
 
-    const validTimes = status !== STATUS.PARTIAL || (startTime && endTime && startTime < endTime);
+  const previewLoading = useSelectionStore((s) => s.previewLoading);
+  const preparePreview = useSelectionStore((s) => s.preparePreview);
+  const cancelPreview = useSelectionStore((s) => s.cancelPreview);
 
-    const canApply = Boolean(
-        online && isEditing && userId && name.trim() &&
-        !saving && !loading &&
-        validDates && validTimes &&
-        totalDays <= MAX_RANGE_DAYS
-    );
-    
-    function applyRange() {
-        if (!canApply) return;
+  const online = useOnlineStatus();
 
-        const dates = eachDayOfInterval({ start, end })
-            .map((date) => format(date, "yyyy-MM-dd"));
+  const start = parseISO(startDate);
+  const end = parseISO(endDate);
 
-        applyAvailability(dates, { userId, name });
-    }
+  const validDates = isValid(start) && isValid(end) && start <= end;
+  const count = validDates ? differenceInCalendarDays(end, start) + 1 : 0;
 
-    const inputClass = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm";
+  const validTimes = status !== STATUS.PARTIAL ||
+    Boolean(startTime && endTime && startTime < endTime);
 
-    return (
-        <div className="overflow-hidden rounded-lg border border-gray-200">
-            <button
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setExpanded((value) => !value)}
-                className="flex w-full items-center gap-2 bg-gray-50 p-3 text-left text-sm font-medium hover:bg-gray-100"
-            >
-                <CalendarRange size={18} />
+  const canApply = Boolean(
+    online && isEditing && userId && name.trim() &&
+    !saving && !loading && !previewLoading &&
+    validDates && validTimes && count <= MAX_SELECTION_DAYS
+  );
 
-                Select date range
+  function handlePreview() {
+    if (!canApply) return;
 
-                <ChevronDown
-                    size={16}
-                    className={`ml-auto transition-transform ${expanded ? "rotate-180" : ""}`}
-                />
-            </button>
+    void preparePreview(getDateRange(startDate, endDate));
+  }
 
-            {expanded && (
-                <div className="flex flex-col gap-3 p-3">
-                    <div className="flex flex-wrap items-end gap-3">
-                        <label className="flex flex-col gap-1 text-sm">
-                            Start date
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+        <CalendarRange size={17} />
+        Custom date range
+      </div>
 
-                            <input
-                                type="date"
-                                value={startDate}
-                                onChange={(e) => {
-                                    const value = e.target.value;
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm">
+          Start date
 
-                                    setStartDate(value);
+          <input
+            type="date"
+            value={startDate}
+            onChange={(event) => {
+              const value = event.target.value;
 
-                                    if (endDate && endDate < value) {
-                                        setEndDate(value);
-                                    }
-                                }}
-                                className={inputClass}
-                            />
-                        </label>
+              cancelPreview();
+              setStartDate(value);
 
-                        <label className="flex flex-col gap-1 text-sm">
-                            End date
+              if (endDate && endDate < value) setEndDate(value);
+            }}
+            className={inputClass}
+          />
+        </label>
 
-                            <input
-                                type="date"
-                                value={endDate}
-                                min={startDate || undefined}
-                                onChange={(e) => setEndDate(e.target.value)}
-                                className={inputClass}
-                            />
-                        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          End date
 
-                        <button
-                            type="button"
-                            disabled={!canApply}
-                            onClick={applyRange}
-                            className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Apply {totalDays > 0 ? `(${totalDays} days)` : ""}
-                        </button>
-                    </div>
+          <input
+            type="date"
+            value={endDate}
+            min={startDate || undefined}
+            onChange={(event) => {
+              cancelPreview();
+              setEndDate(event.target.value);
+            }}
+            className={inputClass}
+          />
+        </label>
 
-                    {totalDays > MAX_RANGE_DAYS && (
-                        <p role="alert" className="text-sm text-red-600">
-                            Select a maximum of {MAX_RANGE_DAYS} days at a time.
-                        </p>
-                    )}
-                </div>
-            )}
-        </div>
-    );
+        <button
+          type="button"
+          disabled={!canApply}
+          onClick={handlePreview}
+          className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Preview {count > 0 ? `(${count} days)` : ""}
+        </button>
+      </div>
+
+      {count > MAX_SELECTION_DAYS && (
+        <p role="alert" className="text-sm text-red-600">
+          Select a maximum of {MAX_SELECTION_DAYS} days at a time.
+        </p>
+      )}
+    </div>
+  );
 }

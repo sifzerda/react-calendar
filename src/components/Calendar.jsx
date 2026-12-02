@@ -13,20 +13,25 @@ import ConnectionStatus from "./ConnectionStatus";
 import SaveControls from "./SaveControls";
 import LocalMigration from "./LocalMigration";
 import ConflictWarning from "./ConflictWarning";
+
 import useCalendarSync from "../hooks/useCalendarSync";
 import useUnsavedChanges from "../hooks/useUnsavedChanges";
+import useKeyboardShortcuts from "../hooks/useKeyboardShortcuts";
 
+import useSelectionStore from "../store/useSelectionStore";
 import useCalendarStore from "../store/useCalendarStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useUserStore from "../store/useUserStore";
 
 import { clearLegacyData } from "../utils/migrationUtils";
+import { getCalendarDays } from "../utils/calendarUtils";
 
 export default function Calendar() {
   const [imported, setImported] = useState(false);
   const [restoring, setRestoring] = useState(true);
 
   const isEditing = useCalendarStore((s) => s.isEditing);
+
   const name = useUserStore((s) => s.name);
   const savedName = useUserStore((s) => s.savedName);
   const restoreIdentity = useUserStore((s) => s.restoreIdentity);
@@ -37,12 +42,19 @@ export default function Calendar() {
   const loadEntries = useAvailabilityStore((s) => s.loadEntries);
   const saving = useAvailabilityStore((s) => s.saving);
 
+  const resetSelection = useSelectionStore((s) => s.resetSelection);
+
   const error = authError || saveError || loadError;
   const ModeIcon = isEditing ? Pencil : Eye;
   const displayName = isEditing ? name : savedName;
 
+  /* -------------------- HOOKS -------------------- */
+
   useCalendarSync();
   useUnsavedChanges();
+  useKeyboardShortcuts();
+
+  /* -------------------- RESTORE IDENTITY -------------------- */
 
   useEffect(() => {
     let active = true;
@@ -56,18 +68,26 @@ export default function Calendar() {
     };
   }, [restoreIdentity]);
 
+  /* -------------------- EDITING SESSION -------------------- */
+
+  function resetEditingSession() {
+    setImported(false);
+    resetSelection();
+  }
+
   function handleSaved() {
     if (imported) clearLegacyData();
 
-    setImported(false);
+    resetEditingSession();
   }
 
   function handleCancelled() {
-    setImported(false);
+    resetEditingSession();
   }
 
+  /* -------------------- RETRY LOADING -------------------- */
+
   async function retryLoading() {
-    const { getCalendarDays } = await import("../utils/calendarUtils");
     const days = getCalendarDays(useCalendarStore.getState().currentMonth);
 
     await loadEntries(days[0].id, days[days.length - 1].id, {
@@ -75,12 +95,17 @@ export default function Calendar() {
     });
   }
 
+  /* -------------------- RENDER -------------------- */
+
   return (
     <section className="rounded-xl border border-gray-300 bg-white shadow-sm">
+
+      {/* CALENDAR TOOLBAR */}
+
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4">
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span className={`flex items-center gap-2 rounded-md px-2 py-1 ${isEditing ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"
-            }`}>
+
+          <span className={`flex items-center gap-2 rounded-md px-2 py-1 ${isEditing ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
             <ModeIcon size={15} />
             {isEditing ? "Edit mode" : "View mode"}
           </span>
@@ -97,10 +122,7 @@ export default function Calendar() {
 
         <div className="flex flex-wrap items-center gap-2">
           {isEditing ? (
-            <SaveControls
-              onSaved={handleSaved}
-              onCancelled={handleCancelled}
-            />
+            <SaveControls onSaved={handleSaved} onCancelled={handleCancelled} />
           ) : (
             !restoring && <EditModeToggle />
           )}
@@ -108,6 +130,8 @@ export default function Calendar() {
           <CalendarSettings />
         </div>
       </div>
+
+      {/* ERROR MESSAGE */}
 
       {error && (
         <div role="alert" className="flex items-start gap-2 border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -123,12 +147,7 @@ export default function Calendar() {
             )}
 
             {loadError && (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={retryLoading}
-                className="mt-2 font-medium underline"
-              >
+              <button type="button" disabled={saving} onClick={retryLoading} className="mt-2 font-medium underline">
                 Retry loading
               </button>
             )}
@@ -136,22 +155,22 @@ export default function Calendar() {
         </div>
       )}
 
+      {/* EDITING TOOLS */}
+
       {isEditing && (
         <>
           <ConflictWarning />
-
-          <LocalMigration
-            imported={imported}
-            setImported={setImported}
-          />
-
+          <LocalMigration imported={imported} setImported={setImported} />
           <AvailabilityToolbar />
         </>
       )}
 
+      {/* CALENDAR */}
+
       <CalendarHeader />
       <CalendarGrid />
       <AvailabilityLegend />
+
     </section>
   );
 }

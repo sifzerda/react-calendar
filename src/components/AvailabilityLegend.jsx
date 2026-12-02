@@ -1,5 +1,5 @@
 // src/components/AvailabilityLegend.jsx
-
+import { CheckCircle2 } from "lucide-react";
 import { AVAILABILITY, AVAILABILITY_STATUSES, STATUS } from "../constants/availability";
 
 const visibleStatuses = AVAILABILITY_STATUSES.filter((status) => status !== STATUS.CLEAR);
@@ -23,9 +23,15 @@ export default function AvailabilityLegend() {
 
       <div className="flex items-center gap-2">
         <span className="h-3.5 w-3.5 rounded-sm border border-gray-300 bg-white" />
-
         <span className="text-xs text-gray-600 sm:text-sm">
           Not specified
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <CheckCircle2 size={15} className="text-green-600" />
+        <span className="text-xs text-gray-600 sm:text-sm">
+          Everyone available
         </span>
       </div>
     </div>

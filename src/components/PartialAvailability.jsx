@@ -2,6 +2,7 @@
 
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import { STATUS } from "../constants/availability";
+import useSelectionStore from "../store/useSelectionStore";
 
 export default function PartialAvailability() {
   const status = useAvailabilityStore((s) => s.selectedStatus);
@@ -9,6 +10,8 @@ export default function PartialAvailability() {
   const endTime = useAvailabilityStore((s) => s.endTime);
   const setStartTime = useAvailabilityStore((s) => s.setStartTime);
   const setEndTime = useAvailabilityStore((s) => s.setEndTime);
+  const cancelPreview = useSelectionStore((s) => s.cancelPreview);
+  const saving = useAvailabilityStore((s) => s.saving);
 
   if (status !== STATUS.PARTIAL) return null;
 
@@ -25,7 +28,11 @@ export default function PartialAvailability() {
           <input
             type="time"
             value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
+            disabled={saving}
+            onChange={(e) => {
+              cancelPreview();
+              setStartTime(e.target.value);
+            }}
             className={inputClass}
           />
         </label>
@@ -36,7 +43,11 @@ export default function PartialAvailability() {
           <input
             type="time"
             value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
+            disabled={saving}
+            onChange={(e) => {
+              cancelPreview();
+              setEndTime(e.target.value);
+            }}
             className={inputClass}
           />
         </label>

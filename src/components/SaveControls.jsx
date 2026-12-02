@@ -5,6 +5,7 @@ import useCalendarStore from "../store/useCalendarStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useUserStore from "../store/useUserStore";
 import useOnlineStatus from "../hooks/useOnlineStatus";
+import useSelectionStore from "../store/useSelectionStore";
 
 export default function SaveControls({ onSaved, onCancelled }) {
   const stopEditing = useCalendarStore((s) => s.stopEditing);
@@ -19,6 +20,8 @@ export default function SaveControls({ onSaved, onCancelled }) {
   const profileReady = useUserStore((s) => s.profileReady);
   const discardNameChanges = useUserStore((s) => s.discardNameChanges);
   const conflictCount = useAvailabilityStore((s) => Object.keys(s.conflicts).length);
+  const hasPreview = useSelectionStore((s) => Boolean(s.preview));
+  const previewLoading = useSelectionStore((s) => s.previewLoading);
 
   const online = useOnlineStatus();
 
@@ -37,7 +40,7 @@ export default function SaveControls({ onSaved, onCancelled }) {
   function handleCancel() {
     if (saving) return;
 
-    if (dirty && !window.confirm("Discard unsaved changes? Previously saved changes will remain.")) {
+    if ((dirty || hasPreview || previewLoading) && !window.confirm("Discard unsaved changes and selections? Previously saved changes will remain.")) {
       return;
     }
 
@@ -74,7 +77,9 @@ export default function SaveControls({ onSaved, onCancelled }) {
           !online ||
           !name.trim() ||
           !dirty ||
-          conflictCount > 0
+          conflictCount > 0 ||
+          hasPreview ||
+          previewLoading
         }
         onClick={handleSave}
         className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
@@ -85,7 +90,9 @@ export default function SaveControls({ onSaved, onCancelled }) {
           ? "Saving..."
           : conflictCount > 0
             ? "Resolve conflicts"
-            : `Save changes${count ? ` (${count})` : ""}`}
+            : hasPreview || previewLoading
+              ? "Review selection"
+              : `Save changes${count ? ` (${count})` : ""}`}
       </button>
     </div>
   );
