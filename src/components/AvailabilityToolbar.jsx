@@ -8,19 +8,16 @@ import AdvancedSelection from "./AdvancedSelection";
 import BulkOperationPreview from "./BulkOperationPreview";
 import UndoRedoControls from "./UndoRedoControls";
 import TouchSelectionToggle from "./TouchSelectionToggle";
-
 export default function AvailabilityToolbar() {
   const selectedStatus = useAvailabilityStore((s) => s.selectedStatus);
   const setStatus = useAvailabilityStore((s) => s.setStatus);
   const saving = useAvailabilityStore((s) => s.saving);
-
   const cancelPreview = useSelectionStore((s) => s.cancelPreview);
 
   function selectStatus(status) {
     cancelPreview();
     setStatus(status);
   }
-
   return (
     <section className="flex flex-col gap-4 border-b border-app-border p-3 sm:p-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -38,7 +35,6 @@ export default function AvailabilityToolbar() {
             const config = AVAILABILITY[status];
             const Icon = config.icon;
             const active = selectedStatus === status;
-
             return (
               <button
                 key={status}

@@ -1,19 +1,13 @@
 // src/hooks/useUnsavedChanges.js
-
 import { useEffect } from "react";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useUserStore from "../store/useUserStore";
 import useCalendarStore from "../store/useCalendarStore";
-
 export default function useUnsavedChanges() {
-  const count = useAvailabilityStore((s) => Object.keys(s.drafts).length);
-  const saving = useAvailabilityStore((s) => s.saving);
+  const hasPendingChanges = useAvailabilityStore((s) => s.saving || Object.keys(s.drafts).length > 0);
   const isEditing = useCalendarStore((s) => s.isEditing);
-
-  const name = useUserStore((s) => s.name);
-  const savedName = useUserStore((s) => s.savedName);
-
-  const dirty = isEditing && (count > 0 || name.trim() !== savedName || saving);
+  const nameChanged = useUserStore((s) => s.name.trim() !== s.savedName);
+  const dirty = isEditing && (hasPendingChanges || nameChanged);
 
   useEffect(() => {
     if (!dirty) return;
@@ -24,7 +18,6 @@ export default function useUnsavedChanges() {
     }
 
     window.addEventListener("beforeunload", handleBeforeUnload);
-
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };

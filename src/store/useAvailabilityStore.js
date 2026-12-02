@@ -2,10 +2,11 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { preferenceStorage } from "../utils/preferenceStorage";
 import { STATUS, AVAILABILITY } from "../constants/availability";
 import { fetchAvailability, fetchUserAvailability, saveAvailability } from "../services/availabilityService";
+import { validAvailabilityTimes, entriesEqual, findConflicts, findEntryConflict } from "../utils/availabilityUtils";
 import { getLegacyPreferences } from "../utils/migrationUtils";
-import { entrySignature, findConflicts } from "../utils/conflictUtils";
 import useUserStore from "./useUserStore";
 import useCalendarStore from "./useCalendarStore";
 import useConnectionStore from "./useConnectionStore";
@@ -17,7 +18,7 @@ import {
 
 export const EMPTY_ENTRIES = Object.freeze({});
 
-export const DEFAULT_PREFERENCES = Object.freeze({
+const DEFAULT_PREFERENCES = Object.freeze({
     selectedStatus: STATUS.AVAILABLE,
     startTime: "09:00",
     endTime: "17:00",
@@ -27,8 +28,12 @@ const legacy = getLegacyPreferences();
 
 let loadRequestId = 0;
 
-function entriesEqual(a, b) {
-    return entrySignature(a) === entrySignature(b);
+function resetHistory(state) {
+    return { undoStack: [], redoStack: [], editRevision: state.editRevision + 1 };
+}
+
+function resetDrafts(state) {
+    return { drafts: {}, baselines: {}, conflicts: {}, ...resetHistory(state) };
 }
 
 function isDateLoaded(date, range) {
@@ -43,12 +48,14 @@ function sameRange(range, startDate, endDate) {
 
 function reconcileEntries(previous, incoming) {
     const entries = {};
+    let allUnchanged = Object.keys(previous).length === Object.keys(incoming).length;
 
     for (const [date, incomingDay] of Object.entries(incoming)) {
         const previousDay = previous[date];
 
         if (!previousDay) {
             entries[date] = incomingDay;
+            allUnchanged = false;
             continue;
         }
 
@@ -67,31 +74,26 @@ function reconcileEntries(previous, incoming) {
         }
 
         entries[date] = unchanged ? previousDay : day;
+        if (!unchanged) allUnchanged = false;
     }
 
-    return entries;
+    return allUnchanged ? previous : entries;
 }
 
 /* -------------------- CONFLICT DETECTION -------------------- */
 
 function getVisibleConflicts(state, entries, range, userId) {
     const conflicts = { ...state.conflicts };
-    const drafts = {};
-    const confirmed = {};
 
     for (const [date, draft] of Object.entries(state.drafts)) {
         if (!isDateLoaded(date, range)) continue;
 
-        delete conflicts[date];
-
-        drafts[date] = draft;
-        confirmed[date] = entries[date]?.[userId] ?? null;
+        const conflict = findEntryConflict(date, draft, state.baselines, entries[date]?.[userId]);
+        if (conflict) conflicts[date] = conflict;
+        else delete conflicts[date];
     }
 
-    return {
-        ...conflicts,
-        ...findConflicts(drafts, state.baselines, confirmed),
-    };
+    return conflicts;
 }
 
 function stageWithHistory(state, changes, userId, confirmed = {}) {
@@ -138,13 +140,12 @@ function stageWithHistory(state, changes, userId, confirmed = {}) {
   for (const date of dates) {
     if (!Object.hasOwn(confirmed, date)) continue;
 
-    delete nextConflicts[date];
+    const conflict = Object.hasOwn(drafts, date)
+      ? findEntryConflict(date, drafts[date], baselines, confirmed[date])
+      : null;
 
-    Object.assign(nextConflicts, findConflicts(
-      Object.hasOwn(drafts, date) ? { [date]: drafts[date] } : {},
-      baselines,
-      confirmed
-    ));
+    if (conflict) nextConflicts[date] = conflict;
+    else delete nextConflicts[date];
   }
 
   return {
@@ -188,6 +189,15 @@ function restoreHistory(state, direction, userId) {
     };
 }
 
+function applyHistory(set, get, direction) {
+    const { userId } = useUserStore.getState();
+    const { isEditing } = useCalendarStore.getState();
+
+    if (!isEditing || !userId || get().saving) return;
+
+    set((state) => restoreHistory(state, direction, userId));
+}
+
 /* -------------------- STORE -------------------- */
 
 const useAvailabilityStore = create(
@@ -215,7 +225,6 @@ const useAvailabilityStore = create(
             error: null,
             loadError: null,
             loadedRange: null,
-            revision: 0,
 
             /* -------------------- PREFERENCES -------------------- */
 
@@ -228,14 +237,11 @@ const useAvailabilityStore = create(
             setStartTime: (startTime) => set({ startTime }),
             setEndTime: (endTime) => set({ endTime }),
             resetPreferences: () => set(DEFAULT_PREFERENCES),
-            clearError: () => set({ error: null }),
 
             /* -------------------- LOAD ENTRIES -------------------- */
 
             loadEntries: async (startDate, endDate, options = {}) => {
-                if (!navigator.onLine) return false;
-
-                if (get().saving) return false;
+                if (!navigator.onLine || get().saving) return false;
 
                 const requestId = ++loadRequestId;
                 const background = options.background && sameRange(get().loadedRange, startDate, endDate);
@@ -298,7 +304,7 @@ const useAvailabilityStore = create(
                     const isPartial = selectedStatus === STATUS.PARTIAL;
                     const isClear = selectedStatus === STATUS.CLEAR;
 
-                    if (isPartial && (!startTime || !endTime || startTime >= endTime)) {
+                    if (!validAvailabilityTimes(selectedStatus, startTime, endTime)) {
                         return state;
                     }
 
@@ -312,7 +318,7 @@ const useAvailabilityStore = create(
 
                     const changes = {};
 
-                    for (const date of new Set(dates)) {
+                    for (const date of dates) {
                         changes[date] = entry;
                     }
 
@@ -371,7 +377,7 @@ const useAvailabilityStore = create(
 
                     delete conflicts[date];
 
-                    return { drafts, baselines, conflicts, undoStack: [], redoStack: [], editRevision: state.editRevision + 1, error: null };
+                    return { drafts, baselines, conflicts, ...resetHistory(state), error: null };
                 });
             },
 
@@ -381,13 +387,8 @@ const useAvailabilityStore = create(
                 if (get().saving) return;
 
                 set((state) => ({
-                    drafts: {},
-                    baselines: {},
-                    conflicts: {},
-                    undoStack: [],
-                    redoStack: [],
+                    ...resetDrafts(state),
                     error: null,
-                    editRevision: state.editRevision + 1,
                 }));
             },
 
@@ -477,22 +478,13 @@ const useAvailabilityStore = create(
 
                         return {
                             entries,
-                            drafts: {},
-                            baselines: {},
-                            conflicts: {},
-                            undoStack: [],
-                            redoStack: [],
-                            editRevision: state.editRevision + 1,
-                            revision: state.revision + 1,
+                            ...resetDrafts(state),
                         };
                     });
 
                     return true;
                 } catch (error) {
-                    set((state) => ({
-                        error: error.message,
-                        revision: state.revision + 1,
-                    }));
+                    set({ error: error.message });
 
                     return false;
                 } finally {
@@ -523,26 +515,12 @@ const useAvailabilityStore = create(
             },
 
             /* -------------------- UNDO / REDO -------------------- */
-            undo: () => {
-                const { userId } = useUserStore.getState();
-                const { isEditing } = useCalendarStore.getState();
-
-                if (!isEditing || !userId || get().saving) return;
-
-                set((state) => restoreHistory(state, "undo", userId));
-            },
-
-            redo: () => {
-                const { userId } = useUserStore.getState();
-                const { isEditing } = useCalendarStore.getState();
-
-                if (!isEditing || !userId || get().saving) return;
-
-                set((state) => restoreHistory(state, "redo", userId));
-            },
+            undo: () => applyHistory(set, get, "undo"),
+            redo: () => applyHistory(set, get, "redo"),
         }),
         {
             name: "availability-preferences-v2",
+            storage: preferenceStorage(),
             version: 1,
 
             partialize: (state) => ({

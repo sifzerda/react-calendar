@@ -1,20 +1,36 @@
 // src/hooks/useCalendarSync.js
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import useCalendarStore from "../store/useCalendarStore";
 import useRealtimeAvailability from "./useRealtimeAvailability";
 import useOnlineStatus from "./useOnlineStatus";
-import useParticipants from "./useParticipants";
-import { getCalendarDays } from "../utils/calendarUtils";
-
+import useParticipantStore from "../store/useParticipantStore";
+import { getCalendarRange } from "../utils/calendarUtils";
 export default function useCalendarSync() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
   const online = useOnlineStatus();
+  const { startDate, endDate } = useMemo(() => getCalendarRange(currentMonth), [currentMonth]);
 
-  const dates = useMemo(
-    () => getCalendarDays(currentMonth).map((day) => day.id),
-    [currentMonth]
-  );
+  const loadParticipants = useParticipantStore((s) => s.loadParticipants);
 
-  useParticipants();
-  useRealtimeAvailability(dates, online);
+  useEffect(() => {
+    if (!online) return;
+
+    let lastRefresh = 0;
+
+    function refresh() {
+      const now = Date.now();
+      if (document.visibilityState !== "hidden" && now - lastRefresh >= 5000) {
+        lastRefresh = now;
+        void loadParticipants();
+      }
+    }
+
+    refresh();
+
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+    };
+  }, [online, loadParticipants]);
+  useRealtimeAvailability(startDate, endDate, online);
 }

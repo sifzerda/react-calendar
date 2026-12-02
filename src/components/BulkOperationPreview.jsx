@@ -4,25 +4,19 @@ import useSelectionStore from "../store/useSelectionStore";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import { AVAILABILITY, STATUS } from "../constants/availability";
-
 export default function BulkOperationPreview() {
   const preview = useSelectionStore((s) => s.preview);
   const loading = useSelectionStore((s) => s.previewLoading);
   const error = useSelectionStore((s) => s.previewError);
-
   const confirmPreview = useSelectionStore((s) => s.confirmPreview);
   const cancelPreview = useSelectionStore((s) => s.cancelPreview);
-
   const saving = useAvailabilityStore((s) => s.saving);
   const online = useOnlineStatus();
-
   if (!preview && !loading && !error) return null;
-
   const count = preview ? Object.keys(preview.changes).length : 0;
   const config = preview ? AVAILABILITY[preview.selectedStatus] : null;
-
   return (
-    <section className="rounded-lg border border-app-border bg-accent-soft p-4">
+    <section className="calendar-accent-panel p-4">
       <div className="flex items-center gap-2 text-accent-text">
         <CalendarRange size={19} />
         <h3 className="text-sm font-semibold">Review bulk changes</h3>
@@ -91,7 +85,7 @@ export default function BulkOperationPreview() {
               type="button"
               disabled={!count || loading || saving || !online}
               onClick={confirmPreview}
-              className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-40"
+              className="flex items-center gap-2 calendar-accent-button px-4 font-medium hover:bg-accent-hover disabled:opacity-40"
             >
               <Check size={17} />
               Apply to {count} {count === 1 ? "date" : "dates"}

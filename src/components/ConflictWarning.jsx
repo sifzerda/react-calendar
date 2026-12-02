@@ -12,9 +12,7 @@ function EntrySummary({ entry }) {
       </span>
     );
   }
-
   const config = AVAILABILITY[entry.status];
-
   return (
     <span className={`rounded-md px-2 py-1 text-xs ${config.background} ${config.text}`}>
       {config.label}
@@ -27,16 +25,12 @@ function EntrySummary({ entry }) {
     </span>
   );
 }
-
 export default function ConflictWarning() {
   const conflicts = useAvailabilityStore((s) => s.conflicts);
   const resolveConflict = useAvailabilityStore((s) => s.resolveConflict);
   const saving = useAvailabilityStore((s) => s.saving);
-
   const dates = Object.keys(conflicts).sort();
-
   if (!dates.length) return null;
-
   return (
     <section role="alert" className="mx-4 my-3 rounded-lg border border-warning-border bg-warning-soft p-4">
       <div className="flex items-center gap-2 text-warning">
@@ -55,7 +49,6 @@ export default function ConflictWarning() {
       <div className="mt-4 flex max-h-80 flex-col gap-2 overflow-y-auto">
         {dates.map((date) => {
           const conflict = conflicts[date];
-
           return (
             <div key={date} className="rounded-lg border border-warning-border bg-app-surface p-3">
               <p className="mb-3 text-sm font-semibold">
@@ -63,15 +56,15 @@ export default function ConflictWarning() {
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs text-app-muted">Your change</span>
-                  <EntrySummary entry={conflict.local} />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs text-app-muted">Saved version</span>
-                  <EntrySummary entry={conflict.remote} />
-                </div>
+                {[
+                  { label: "Your change", entry: conflict.local },
+                  { label: "Saved version", entry: conflict.remote },
+                ].map(({ label, entry }) => (
+                  <div key={label} className="flex flex-col gap-1">
+                    <span className="text-xs text-app-muted">{label}</span>
+                    <EntrySummary entry={entry} />
+                  </div>
+                ))}
 
                 <div className="ml-auto flex flex-wrap gap-2">
                   <button

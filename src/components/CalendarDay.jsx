@@ -12,7 +12,7 @@ import { isEveryoneAvailable } from "../utils/availabilityUtils";
 function CalendarDay({ day, canApply }) {
   const confirmed = useAvailabilityStore((s) => s.entries[day.id] ?? EMPTY_ENTRIES);
   const draft = useAvailabilityStore((s) => s.drafts[day.id]);
-  const conflict = useAvailabilityStore((s) => s.conflicts[day.id]);
+  const conflict = useAvailabilityStore((s) => Boolean(s.conflicts[day.id]));
 
   const dateLoaded = useAvailabilityStore((s) => Boolean(
     s.loadedRange &&
@@ -21,17 +21,15 @@ function CalendarDay({ day, canApply }) {
   ));
 
   const userId = useUserStore((s) => s.userId);
-  const name = useUserStore((s) => s.name);
   const isEditing = useCalendarStore((s) => s.isEditing);
+  const name = useUserStore((s) => userId && (draft !== undefined || (isEditing && confirmed[userId])) ? s.name.trim() : "");
 
-  const highlighted = useSelectionStore((s) => s.highlightedDates.has(day.id));
-  const previewed = useSelectionStore((s) => Boolean(s.preview && Object.hasOwn(s.preview.changes, day.id)));
+  const selected = useSelectionStore((s) => s.highlightedDates.has(day.id) || Boolean(s.preview && Object.hasOwn(s.preview.changes, day.id)));
 
   const participantIds = useParticipantStore((s) => s.participantIds);
   const participantsReady = useParticipantStore((s) => s.ready && !s.loading);
 
   const pending = draft !== undefined;
-  const selected = highlighted || previewed;
 
   /* -------------------- DISPLAY ENTRIES -------------------- */
 
@@ -39,22 +37,22 @@ function CalendarDay({ day, canApply }) {
     if (!userId) return confirmed;
 
     const existing = confirmed[userId];
-    const renamed = isEditing && existing && name.trim() && existing.name !== name.trim();
+    const renamed = isEditing && existing && name && existing.name !== name;
 
-    if (!pending && !renamed) return confirmed;
+    if (draft === undefined && !renamed) return confirmed;
 
     const next = { ...confirmed };
 
     if (draft === null) {
       delete next[userId];
     } else if (draft) {
-      next[userId] = { ...draft, name: name.trim() };
+      next[userId] = { ...draft, name };
     } else if (renamed) {
-      next[userId] = { ...existing, name: name.trim() };
+      next[userId] = { ...existing, name };
     }
 
     return next;
-  }, [confirmed, draft, userId, name, pending, isEditing]);
+  }, [confirmed, draft, userId, name, isEditing]);
 
   /* -------------------- COMMON AVAILABILITY -------------------- */
 
@@ -64,6 +62,7 @@ function CalendarDay({ day, canApply }) {
   }, [confirmed, participantIds, participantsReady, dateLoaded]);
 
   const showEveryoneAvailable = everyoneAvailable && !selected && !conflict && !pending;
+  const displayEntries = useMemo(() => Object.values(entries), [entries]);
 
   /* -------------------- APPEARANCE -------------------- */
 
@@ -102,7 +101,7 @@ function CalendarDay({ day, canApply }) {
       type={canApply ? "button" : undefined}
       data-calendar-date={day.id}
       aria-current={day.isToday ? "date" : undefined}
-      aria-label={`${day.id}, ${Object.keys(entries).length} availability entries${showEveryoneAvailable ? ", everyone available" : ""}${pending ? ", unsaved changes" : ""}${conflict ? ", conflicting changes" : ""}`}
+      aria-label={`${day.id}, ${displayEntries.length} availability entries${showEveryoneAvailable ? ", everyone available" : ""}${pending ? ", unsaved changes" : ""}${conflict ? ", conflicting changes" : ""}`}
       className={`calendar-day ${background} ${interaction} ${ring}`}
     >
       <span className="flex w-full min-w-0 items-center justify-between gap-0.5">
@@ -120,7 +119,7 @@ function CalendarDay({ day, canApply }) {
       </span>
 
       <span className="calendar-day-entries">
-        {Object.values(entries).map((entry) => (
+        {displayEntries.map((entry) => (
           <AvailabilityEntry key={entry.userId} entry={entry} />
         ))}
       </span>

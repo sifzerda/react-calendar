@@ -1,5 +1,5 @@
 // src/components/CalendarGrid.jsx
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import CalendarDay from "./CalendarDay";
 import useCalendarStore from "../store/useCalendarStore";
 import useUserStore from "../store/useUserStore";
@@ -8,14 +8,14 @@ import useSelectionStore from "../store/useSelectionStore";
 import useCalendarSelection from "../hooks/useCalendarSelection";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import { getCalendarDays, WEEKDAYS } from "../utils/calendarUtils";
-import { STATUS } from "../constants/availability";
+import { canEditDates } from "../utils/selectionUtils";
 
-export default function CalendarGrid() {
+function CalendarGrid() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
   const isEditing = useCalendarStore((s) => s.isEditing);
 
   const userId = useUserStore((s) => s.userId);
-  const name = useUserStore((s) => s.name);
+  const name = useUserStore((s) => s.name.trim());
 
   const status = useAvailabilityStore((s) => s.selectedStatus);
   const startTime = useAvailabilityStore((s) => s.startTime);
@@ -32,14 +32,8 @@ export default function CalendarGrid() {
   const days = useMemo(() => getCalendarDays(currentMonth), [currentMonth]);
   const selectionHandlers = useCalendarSelection();
 
-  const rangeReady = loadedRange?.startDate === days[0].id &&
-    loadedRange?.endDate === days[days.length - 1].id;
-
-  const canApply = Boolean(
-    online && isEditing && userId && name.trim() &&
-    !saving && !loading && !previewLoading && rangeReady &&
-    (status !== STATUS.PARTIAL || (startTime && endTime && startTime < endTime))
-  );
+  const canApply = canEditDates({ online, isEditing, userId, name, saving, loading, previewLoading, loadedRange,
+    range: { startDate: days[0].id, endDate: days[days.length - 1].id }, status, startTime, endTime });
 
   const touchClass = canApply
     ? touchMode === "drag" ? "touch-none select-none" : "touch-pan-y select-none"
@@ -47,7 +41,7 @@ export default function CalendarGrid() {
 
   return (
     <div className="min-w-0">
-      {isEditing && !name.trim() && (
+      {isEditing && !name && (
         <div className="border-y border-warning-border bg-warning-soft px-4 py-2 text-sm text-warning">
           Enter your name to begin marking availability.
         </div>
@@ -78,3 +72,5 @@ export default function CalendarGrid() {
     </div>
   );
 }
+
+export default memo(CalendarGrid);

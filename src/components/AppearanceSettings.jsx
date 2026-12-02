@@ -3,20 +3,18 @@ import { useEffect, useRef } from "react";
 import { Sun, Moon, Monitor, Check, X, Palette, RotateCcw } from "lucide-react";
 import useAppearanceStore from "../store/useAppearanceStore";
 import { ACCENT_COLORS, DENSITIES } from "../constants/appearance";
-
 const THEME_OPTIONS = [
   { id: "light", label: "Light", icon: Sun },
   { id: "dark", label: "Dark", icon: Moon },
   { id: "system", label: "System", icon: Monitor },
 ];
+const optionStyle = (active) => active ? "border-accent bg-accent-soft" : "border-app-border hover:bg-app-hover";
 
 export default function AppearanceSettings({ onClose }) {
   const dialogRef = useRef(null);
-
   const theme = useAppearanceStore((s) => s.theme);
   const accent = useAppearanceStore((s) => s.accent);
   const density = useAppearanceStore((s) => s.density);
-
   const setTheme = useAppearanceStore((s) => s.setTheme);
   const setAccent = useAppearanceStore((s) => s.setAccent);
   const setDensity = useAppearanceStore((s) => s.setDensity);
@@ -24,9 +22,7 @@ export default function AppearanceSettings({ onClose }) {
 
   useEffect(() => {
     const dialog = dialogRef.current;
-
     if (!dialog.open) dialog.showModal();
-
     return () => {
       if (dialog.open) dialog.close();
     };
@@ -35,7 +31,6 @@ export default function AppearanceSettings({ onClose }) {
   function handleBackdrop(event) {
     if (event.target === dialogRef.current) onClose();
   }
-
   return (
     <dialog
       ref={dialogRef}
@@ -74,7 +69,7 @@ export default function AppearanceSettings({ onClose }) {
                   type="button"
                   aria-pressed={theme === id}
                   onClick={() => setTheme(id)}
-                  className={`flex flex-col items-center gap-2 rounded-lg border px-2 py-4 text-sm transition-colors ${theme === id ? "border-accent bg-accent-soft text-accent-text" : "border-app-border hover:bg-app-hover"}`}
+                  className={`flex flex-col items-center gap-2 rounded-lg border px-2 py-4 text-sm transition-colors ${optionStyle(theme === id)} ${theme === id ? "text-accent-text" : ""}`}
                 >
                   <Icon size={23} />
                   {label}
@@ -125,7 +120,7 @@ export default function AppearanceSettings({ onClose }) {
                   type="button"
                   aria-pressed={density === id}
                   onClick={() => setDensity(id)}
-                  className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors ${density === id ? "border-accent bg-accent-soft" : "border-app-border hover:bg-app-hover"}`}
+                  className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors ${optionStyle(density === id)}`}
                 >
                   <div className="flex-1">
                     <p className="text-sm font-medium">{config.label}</p>
@@ -149,7 +144,7 @@ export default function AppearanceSettings({ onClose }) {
             Reset appearance
           </button>
 
-          <button type="button" onClick={onClose} className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover">
+          <button type="button" onClick={onClose} className="calendar-accent-button px-5 font-medium hover:bg-accent-hover">
             Done
           </button>
         </footer>

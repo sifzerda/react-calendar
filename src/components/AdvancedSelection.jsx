@@ -6,20 +6,15 @@ import useAvailabilityStore from "../store/useAvailabilityStore";
 import { OVERWRITE } from "../utils/selectionUtils";
 import { STATUS } from "../constants/availability";
 import DateRangeSelector from "./DateRangeSelector";
-
 export default function AdvancedSelection() {
   const [expanded, setExpanded] = useState(false);
-
   const overwrite = useSelectionStore((s) => s.overwrite);
   const setOverwrite = useSelectionStore((s) => s.setOverwrite);
   const previewLoading = useSelectionStore((s) => s.previewLoading);
-
   const status = useAvailabilityStore((s) => s.selectedStatus);
   const saving = useAvailabilityStore((s) => s.saving);
-
   const clearing = status === STATUS.CLEAR;
   const disabled = saving || previewLoading;
-
   return (
     <section className="overflow-hidden rounded-lg border border-app-border">
       <button
@@ -42,28 +37,15 @@ export default function AdvancedSelection() {
             </legend>
 
             <div className="flex flex-col gap-2 text-sm">
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="overwrite-mode"
-                  checked={clearing || overwrite === OVERWRITE.REPLACE}
-                  onChange={() => setOverwrite(OVERWRITE.REPLACE)}
-                />
-
-                Replace my existing availability
-              </label>
-
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="overwrite-mode"
-                  disabled={clearing || disabled}
-                  checked={!clearing && overwrite === OVERWRITE.EMPTY_ONLY}
-                  onChange={() => setOverwrite(OVERWRITE.EMPTY_ONLY)}
-                />
-
-                Only fill unspecified dates
-              </label>
+              {[
+                { mode: OVERWRITE.REPLACE, label: "Replace my existing availability", checked: clearing || overwrite === OVERWRITE.REPLACE },
+                { mode: OVERWRITE.EMPTY_ONLY, label: "Only fill unspecified dates", checked: !clearing && overwrite === OVERWRITE.EMPTY_ONLY, disabled: clearing || disabled },
+              ].map(({ mode, label, checked, disabled }) => (
+                <label key={mode} className="flex items-center gap-2">
+                  <input type="radio" name="overwrite-mode" checked={checked} disabled={disabled} onChange={() => setOverwrite(mode)} />
+                  {label}
+                </label>
+              ))}
             </div>
 
             <p className="mt-2 text-xs text-app-muted">

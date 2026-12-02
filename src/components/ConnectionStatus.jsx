@@ -3,7 +3,6 @@ import { WifiOff, Radio, LoaderCircle, AlertCircle, RefreshCw, Save } from "luci
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import useAvailabilityStore from "../store/useAvailabilityStore";
 import useConnectionStore, { CONNECTION } from "../store/useConnectionStore";
-
 const CONFIG = {
   [CONNECTION.CONNECTING]: {
     label: "Connecting",
@@ -33,21 +32,16 @@ const CONFIG = {
     color: "text-danger",
   },
 };
-
 export default function ConnectionStatus() {
   const online = useOnlineStatus();
-
   const connection = useConnectionStore((s) => s.status);
   const connectionError = useConnectionStore((s) => s.error);
   const lastSyncedAt = useConnectionStore((s) => s.lastSyncedAt);
-
   const loading = useAvailabilityStore((s) => s.loading);
   const refreshing = useAvailabilityStore((s) => s.refreshing);
   const saving = useAvailabilityStore((s) => s.saving);
   const loadError = useAvailabilityStore((s) => s.loadError);
-
   let config = CONFIG[connection];
-
   if (!online) {
     config = CONFIG[CONNECTION.OFFLINE];
   } else if (saving) {
@@ -73,15 +67,12 @@ export default function ConnectionStatus() {
       animate: true,
     };
   }
-
   const Icon = config.icon;
-
   const title = loadError || connectionError || (
     lastSyncedAt
       ? `Last synchronised at ${new Date(lastSyncedAt).toLocaleTimeString()}`
       : config.label
   );
-
   return (
     <span
       role="status"

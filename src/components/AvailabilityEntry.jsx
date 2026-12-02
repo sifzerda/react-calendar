@@ -4,25 +4,19 @@ import { AVAILABILITY, STATUS } from "../constants/availability";
 
 function formatTime(time) {
   if (!time) return "";
-
   const [hours, minutes] = time.split(":").map(Number);
   const period = hours >= 12 ? "pm" : "am";
-
   return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")}${period}`;
 }
 
 function AvailabilityEntry({ entry }) {
   const config = AVAILABILITY[entry.status];
-
   if (!config) return null;
-
   const Icon = config.icon;
   const isPartial = entry.status === STATUS.PARTIAL;
-
   const timeRange = isPartial
     ? `${formatTime(entry.startTime)}–${formatTime(entry.endTime)}`
     : "";
-
   return (
     <span
       title={`${entry.name} — ${config.label}${timeRange ? ` (${timeRange})` : ""}`}
@@ -44,5 +38,4 @@ function AvailabilityEntry({ entry }) {
     </span>
   );
 }
-
 export default memo(AvailabilityEntry);
