@@ -1,14 +1,151 @@
 // src/components/Calendar.jsx
 
+import { useEffect, useState } from "react";
+import { Eye, Pencil, UserRound, AlertCircle } from "lucide-react";
+
 import CalendarHeader from "./CalendarHeader";
 import CalendarGrid from "./CalendarGrid";
 import AvailabilityToolbar from "./AvailabilityToolbar";
 import AvailabilityLegend from "./AvailabilityLegend";
+import EditModeToggle from "./EditModeToggle";
+import CalendarSettings from "./CalendarSettings";
+import ConnectionStatus from "./ConnectionStatus";
+import SaveControls from "./SaveControls";
+import LocalMigration from "./LocalMigration";
+
+import useCalendarSync from "../hooks/useCalendarSync";
+import useUnsavedChanges from "../hooks/useUnsavedChanges";
+
+import useCalendarStore from "../store/useCalendarStore";
+import useAvailabilityStore from "../store/useAvailabilityStore";
+import useUserStore from "../store/useUserStore";
+
+import { clearLegacyData } from "../utils/migrationUtils";
 
 export default function Calendar() {
+  const [imported, setImported] = useState(false);
+  const [restoring, setRestoring] = useState(true);
+
+  const isEditing = useCalendarStore((s) => s.isEditing);
+  const name = useUserStore((s) => s.name);
+  const savedName = useUserStore((s) => s.savedName);
+  const restoreIdentity = useUserStore((s) => s.restoreIdentity);
+  const authError = useUserStore((s) => s.error);
+
+  const saveError = useAvailabilityStore((s) => s.error);
+  const loadError = useAvailabilityStore((s) => s.loadError);
+  const loadEntries = useAvailabilityStore((s) => s.loadEntries);
+  const saving = useAvailabilityStore((s) => s.saving);
+
+  const error = authError || saveError || loadError;
+  const ModeIcon = isEditing ? Pencil : Eye;
+  const displayName = isEditing ? name : savedName;
+
+  useCalendarSync();
+  useUnsavedChanges();
+
+  useEffect(() => {
+    let active = true;
+
+    restoreIdentity().finally(() => {
+      if (active) setRestoring(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [restoreIdentity]);
+
+  function handleSaved() {
+    if (imported) clearLegacyData();
+
+    setImported(false);
+  }
+
+  function handleCancelled() {
+    setImported(false);
+  }
+
+  async function retryLoading() {
+    const { getCalendarDays } = await import("../utils/calendarUtils");
+    const days = getCalendarDays(useCalendarStore.getState().currentMonth);
+
+    loadEntries(days[0].id, days[days.length - 1].id);
+  }
+
   return (
-    <section className="overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm">
-      <AvailabilityToolbar />
+    <section className="rounded-xl border border-gray-300 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4">
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className={`flex items-center gap-2 rounded-md px-2 py-1 ${
+            isEditing ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"
+          }`}>
+            <ModeIcon size={15} />
+            {isEditing ? "Edit mode" : "View mode"}
+          </span>
+
+          {displayName.trim() && (
+            <span className="flex items-center gap-2 text-gray-600">
+              <UserRound size={16} />
+              {displayName.trim()}
+            </span>
+          )}
+
+          <ConnectionStatus />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isEditing ? (
+            <SaveControls
+              onSaved={handleSaved}
+              onCancelled={handleCancelled}
+            />
+          ) : (
+            !restoring && <EditModeToggle />
+          )}
+
+          <CalendarSettings />
+        </div>
+      </div>
+
+      {error && (
+        <div role="alert" className="flex items-start gap-2 border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+
+          <div className="flex-1">
+            <p>{error}</p>
+
+            {saveError && (
+              <p className="mt-1 text-xs">
+                Some changes may already have been saved. Your pending changes are retained so you can retry.
+              </p>
+            )}
+
+            {loadError && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={retryLoading}
+                className="mt-2 font-medium underline"
+              >
+                Retry loading
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isEditing && (
+        <>
+          <LocalMigration
+            imported={imported}
+            setImported={setImported}
+          />
+
+          <AvailabilityToolbar />
+        </>
+      )}
+
       <CalendarHeader />
       <CalendarGrid />
       <AvailabilityLegend />

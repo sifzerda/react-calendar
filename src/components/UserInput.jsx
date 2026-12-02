@@ -6,14 +6,8 @@ import useAvailabilityStore from "../store/useAvailabilityStore";
 
 export default function UserInput() {
   const name = useUserStore((s) => s.name);
-  const userId = useUserStore((s) => s.userId);
   const setName = useUserStore((s) => s.setName);
-  const renameUser = useAvailabilityStore((s) => s.renameUser);
-
-  function commitName() {
-    setName(name.trim());
-    renameUser(userId, name);
-  }
+  const saving = useAvailabilityStore((s) => s.saving);
 
   return (
     <div className="flex flex-col gap-2">
@@ -29,14 +23,17 @@ export default function UserInput() {
           type="text"
           value={name}
           maxLength={40}
-          placeholder="Enter your name"
+          disabled={saving}
+          placeholder="Enter your unique name"
           onChange={(e) => setName(e.target.value)}
-          onBlur={commitName}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
           autoComplete="nickname"
-          className="min-w-0 w-full bg-transparent py-3 text-sm outline-none"
+          className="min-w-0 w-full bg-transparent py-3 text-sm outline-none disabled:opacity-50"
         />
       </div>
+
+      <p className="text-xs text-gray-500">
+        Your display name must be unique and will be saved with your changes.
+      </p>
     </div>
   );
 }

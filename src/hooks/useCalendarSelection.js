@@ -6,10 +6,17 @@ import useAvailabilityStore from "../store/useAvailabilityStore";
 import { STATUS } from "../constants/availability";
 
 function canApplyAvailability() {
-  const { name } = useUserStore.getState();
-  const { selectedStatus, startTime, endTime } = useAvailabilityStore.getState();
+  const { isEditing } = useCalendarStore.getState();
+  const { userId, name } = useUserStore.getState();
 
-  if (!name.trim()) return false;
+  const { selectedStatus, startTime, endTime, saving, loading, loadedRange } =
+    useAvailabilityStore.getState();
+
+  if (!navigator.onLine || !isEditing || saving || loading || !loadedRange) {
+    return false;
+  }
+
+  if (!userId || !name.trim()) return false;
 
   if (selectedStatus === STATUS.PARTIAL) {
     return Boolean(startTime && endTime && startTime < endTime);
