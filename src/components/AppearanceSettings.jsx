@@ -8,6 +8,8 @@ const THEME_OPTIONS = [
   { id: "dark", label: "Dark", icon: Moon },
   { id: "system", label: "System", icon: Monitor },
 ];
+const optionStyle = (active) => active ? "border-accent bg-accent-soft" : "border-app-border hover:bg-app-hover";
+
 export default function AppearanceSettings({ onClose }) {
   const dialogRef = useRef(null);
   const theme = useAppearanceStore((s) => s.theme);
@@ -67,7 +69,7 @@ export default function AppearanceSettings({ onClose }) {
                   type="button"
                   aria-pressed={theme === id}
                   onClick={() => setTheme(id)}
-                  className={`flex flex-col items-center gap-2 rounded-lg border px-2 py-4 text-sm transition-colors ${theme === id ? "border-accent bg-accent-soft text-accent-text" : "border-app-border hover:bg-app-hover"}`}
+                  className={`flex flex-col items-center gap-2 rounded-lg border px-2 py-4 text-sm transition-colors ${optionStyle(theme === id)} ${theme === id ? "text-accent-text" : ""}`}
                 >
                   <Icon size={23} />
                   {label}
@@ -118,7 +120,7 @@ export default function AppearanceSettings({ onClose }) {
                   type="button"
                   aria-pressed={density === id}
                   onClick={() => setDensity(id)}
-                  className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors ${density === id ? "border-accent bg-accent-soft" : "border-app-border hover:bg-app-hover"}`}
+                  className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors ${optionStyle(density === id)}`}
                 >
                   <div className="flex-1">
                     <p className="text-sm font-medium">{config.label}</p>

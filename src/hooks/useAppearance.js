@@ -18,7 +18,6 @@ export default function useAppearance() {
         : theme;
 
       root.dataset.theme = resolved;
-      root.style.colorScheme = resolved;
     }
 
     applyTheme();

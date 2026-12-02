@@ -89,7 +89,7 @@ export default function DateRangeSelector() {
           type="button"
           disabled={!canApply}
           onClick={handlePreview}
-          className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg bg-accent px-4 py-2 text-sm text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           Preview {count > 0 ? `(${count} days)` : ""}
         </button>
