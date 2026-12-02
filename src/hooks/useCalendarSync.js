@@ -4,14 +4,11 @@ import useCalendarStore from "../store/useCalendarStore";
 import useRealtimeAvailability from "./useRealtimeAvailability";
 import useOnlineStatus from "./useOnlineStatus";
 import useParticipantStore from "../store/useParticipantStore";
-import { getCalendarDays } from "../utils/calendarUtils";
+import { getCalendarRange } from "../utils/calendarUtils";
 export default function useCalendarSync() {
   const currentMonth = useCalendarStore((s) => s.currentMonth);
   const online = useOnlineStatus();
-  const dates = useMemo(
-    () => getCalendarDays(currentMonth).map((day) => day.id),
-    [currentMonth]
-  );
+  const { startDate, endDate } = useMemo(() => getCalendarRange(currentMonth), [currentMonth]);
 
   const loadParticipants = useParticipantStore((s) => s.loadParticipants);
 
@@ -35,5 +32,5 @@ export default function useCalendarSync() {
       window.removeEventListener("focus", refresh);
     };
   }, [online, loadParticipants]);
-  useRealtimeAvailability(dates, online);
+  useRealtimeAvailability(startDate, endDate, online);
 }

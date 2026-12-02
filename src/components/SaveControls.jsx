@@ -11,15 +11,15 @@ export default function SaveControls({ onSaved, onCancelled }) {
   const saving = useAvailabilityStore((s) => s.saving);
   const saveChanges = useAvailabilityStore((s) => s.saveChanges);
   const discardDrafts = useAvailabilityStore((s) => s.discardDrafts);
-  const name = useUserStore((s) => s.name);
+  const name = useUserStore((s) => s.name.trim());
   const savedName = useUserStore((s) => s.savedName);
   const profileReady = useUserStore((s) => s.profileReady);
   const discardNameChanges = useUserStore((s) => s.discardNameChanges);
-  const conflictCount = useAvailabilityStore((s) => Object.keys(s.conflicts).length);
+  const hasConflicts = useAvailabilityStore((s) => Object.keys(s.conflicts).length > 0);
   const hasPreview = useSelectionStore((s) => Boolean(s.preview));
   const previewLoading = useSelectionStore((s) => s.previewLoading);
   const online = useOnlineStatus();
-  const nameChanged = !profileReady || name.trim() !== savedName;
+  const nameChanged = !profileReady || name !== savedName;
   const dirty = count > 0 || nameChanged;
 
   async function handleSave() {
@@ -65,9 +65,9 @@ export default function SaveControls({ onSaved, onCancelled }) {
         disabled={
           saving ||
           !online ||
-          !name.trim() ||
+          !name ||
           !dirty ||
-          conflictCount > 0 ||
+          hasConflicts ||
           hasPreview ||
           previewLoading
         }
@@ -78,7 +78,7 @@ export default function SaveControls({ onSaved, onCancelled }) {
 
         {saving
           ? "Saving..."
-          : conflictCount > 0
+          : hasConflicts
             ? "Resolve conflicts"
             : hasPreview || previewLoading
               ? "Review selection"

@@ -8,16 +8,14 @@ const REFRESH_DELAY = 300;
 const MAX_REFRESH_WAIT = 1500;
 const FOCUS_THROTTLE = 5000;
 const MAX_RECONNECT_DELAY = 30000;
-export default function useRealtimeAvailability(dates, online) {
+export default function useRealtimeAvailability(startDate, endDate, online) {
     useEffect(() => {
         const { setStatus } = useConnectionStore.getState();
         if (!online) {
             setStatus(CONNECTION.OFFLINE);
             return;
         }
-        if (!dates.length) return;
-        const startDate = dates[0];
-        const endDate = dates[dates.length - 1];
+        if (!startDate || !endDate) return;
         let active = true;
         let unsubscribe = null;
         let reconnectTimeout = null;
@@ -137,5 +135,5 @@ export default function useRealtimeAvailability(dates, online) {
             window.removeEventListener("focus", handleFocus);
             document.removeEventListener("visibilitychange", handleFocus);
         };
-    }, [dates, online]);
+    }, [startDate, endDate, online]);
 }

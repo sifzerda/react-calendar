@@ -12,7 +12,7 @@ import { isEveryoneAvailable } from "../utils/availabilityUtils";
 function CalendarDay({ day, canApply }) {
   const confirmed = useAvailabilityStore((s) => s.entries[day.id] ?? EMPTY_ENTRIES);
   const draft = useAvailabilityStore((s) => s.drafts[day.id]);
-  const conflict = useAvailabilityStore((s) => s.conflicts[day.id]);
+  const conflict = useAvailabilityStore((s) => Boolean(s.conflicts[day.id]));
 
   const dateLoaded = useAvailabilityStore((s) => Boolean(
     s.loadedRange &&
@@ -39,7 +39,7 @@ function CalendarDay({ day, canApply }) {
     const existing = confirmed[userId];
     const renamed = isEditing && existing && name && existing.name !== name;
 
-    if (!pending && !renamed) return confirmed;
+    if (draft === undefined && !renamed) return confirmed;
 
     const next = { ...confirmed };
 
@@ -52,7 +52,7 @@ function CalendarDay({ day, canApply }) {
     }
 
     return next;
-  }, [confirmed, draft, userId, name, pending, isEditing]);
+  }, [confirmed, draft, userId, name, isEditing]);
 
   /* -------------------- COMMON AVAILABILITY -------------------- */
 
