@@ -22,10 +22,5 @@ const useCalendarStore = create((set) => ({
     set({
       currentMonth: startOfMonth(new Date()),
     }),
-
-  setMonth: (date) =>
-    set({
-      currentMonth: startOfMonth(date),
-    }),
 }));
 export default useCalendarStore;

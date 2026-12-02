@@ -18,7 +18,7 @@ import {
 
 export const EMPTY_ENTRIES = Object.freeze({});
 
-export const DEFAULT_PREFERENCES = Object.freeze({
+const DEFAULT_PREFERENCES = Object.freeze({
     selectedStatus: STATUS.AVAILABLE,
     startTime: "09:00",
     endTime: "17:00",
@@ -235,7 +235,6 @@ const useAvailabilityStore = create(
             setStartTime: (startTime) => set({ startTime }),
             setEndTime: (endTime) => set({ endTime }),
             resetPreferences: () => set(DEFAULT_PREFERENCES),
-            clearError: () => set({ error: null }),
 
             /* -------------------- LOAD ENTRIES -------------------- */
 

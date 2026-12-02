@@ -72,8 +72,6 @@ const useUserStore = create(
         const { savedName, profileReady } = get();
         if (profileReady) set({ name: savedName });
       },
-
-      clearError: () => set({ error: null }),
     }),
     {
       name: "availability-user-v2",
